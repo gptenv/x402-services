@@ -30,7 +30,8 @@ For a browser wallet, choose **Pay with a browser wallet** on the service page. 
 Discover the catalog from its OpenAPI document.
 
 ```sh
-npx --yes --package @agentcash/discovery@1.7.5 discovery   https://gptenv-x402-catalog.defcronyke.workers.dev
+npx --yes --package @agentcash/discovery@1.7.5 discovery \
+  https://gptenv-x402-catalog.defcronyke.workers.dev
 ```
 
 Load the Invoice Three-Way Match fixture and run an unpaid check for the exact POST contract. This example requires `curl` and `jq`.
@@ -39,13 +40,16 @@ Load the Invoice Three-Way Match fixture and run an unpaid check for the exact P
 catalog=https://gptenv-x402-catalog.defcronyke.workers.dev
 route="$catalog/invoice-three-way-match/v1/check"
 request=$(curl -fsS "$catalog/invoice-three-way-match/example" | jq -ce '.request')
-npx --yes agentcash@0.17.1 check "$route" -m POST   -H 'Content-Type: application/json' -b "$request" --format json
+npx --yes agentcash@0.17.1 check "$route" -m POST \
+  -H 'Content-Type: application/json' -b "$request" --format json
 ```
 
 When you intend to purchase a result, use a funded AgentCash wallet and the same request. This command can spend up to **0.04 USDC**.
 
 ```sh
-npx --yes agentcash@0.17.1 fetch "$route" -m POST   -H 'Content-Type: application/json' -b "$request" --format json   --payment-protocol x402 --payment-network base --max-amount 0.04
+npx --yes agentcash@0.17.1 fetch "$route" -m POST \
+  -H 'Content-Type: application/json' -b "$request" --format json \
+  --payment-protocol x402 --payment-network base --max-amount 0.04
 ```
 
 For real input, replace the fixture with redacted JSON that matches the route's schema. Save the payment receipt from the response before retrying an uncertain payment.
