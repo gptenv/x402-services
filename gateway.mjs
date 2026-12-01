@@ -158,6 +158,8 @@ function checkout(c, service, paths, payTo, relatedOffers, receipt, scriptURL) {
   return landing(c, service.name, `
     <p><a href="${paths.root}">Service details</a> · <a href="${paths.spec}">Request schema</a></p>
     <p><strong>0.04 USDC on Base</strong> for one request. Recipient <code>${payTo}</code>.</p>
+    <p>Browser payment requires an Ethereum wallet with USDC on Base.
+      For an x402 client, use the POST endpoint in the request schema. <a href="https://github.com/gptenv/x402-services#agentcash-cli">Command-line payment guide</a></p>
     <section id="buy-comparison" data-endpoint="${escapeHTML(endpoint)}" data-example="${escapeHTML(example)}"
       data-recipient="${payTo}" data-price="0.04" data-amount="40000">
       <p style="display:flex;flex-wrap:wrap;gap:.45rem"><button id="fill-sample" type="button" disabled>Load example and check price</button>

@@ -108,6 +108,8 @@ test('hosted checkout binds the exact example, price and paid route', async () =
   assert.equal(checkout.headers.get('Cache-Control'), 'no-store');
   assert.match(checkout.headers.get('Content-Security-Policy'), /connect-src 'self'/);
   const html = await checkout.text();
+  assert.ok(html.includes('Browser payment requires an Ethereum wallet with USDC on Base.'));
+  assert.ok(html.includes('href="https://github.com/gptenv/x402-services#agentcash-cli">Command-line payment guide</a>'));
   assert(html.includes('data-endpoint="' + origin + path + '/v1/check"'));
   assert(html.includes('data-example="' + origin + path + '/example"'));
   assert(html.includes('data-amount="40000"'));

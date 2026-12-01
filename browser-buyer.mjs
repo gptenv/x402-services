@@ -136,10 +136,15 @@ preview.addEventListener('click', () => checkQuote());
 
 pay.addEventListener('click', async () => {
   if (!quoted || busy || priorPayment) return;
+  const wallet = window.ethereum;
+  if (typeof wallet?.request !== 'function') {
+    update('Open this page in a compatible browser wallet or use the command-line payment guide above.');
+    return;
+  }
   busy = true;
   update('Confirm the account and payment in your wallet.');
   try {
-    const signature = await signBrowserPayment(quoted.quote, window.ethereum);
+    const signature = await signBrowserPayment(quoted.quote, wallet);
     priorPayment = true;
     update('Payment request sent. Waiting for a Base receipt…');
     const response = await post(quoted.body, signature);
