@@ -6,7 +6,7 @@
 
 ## Marketplace discovery
 
-- [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.gptenv%2Fx402-services/versions/1.0.0) and [MCP Server Spot](https://www.mcpserverspot.com/servers/gptenv-x402-service-catalog) list the free MCP search endpoint. [MCP Servers](https://mcpservers.org/submit) and [MCP.Directory](https://mcp.directory/submit) accepted the catalog for review.
+- [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.gptenv%2Fx402-services/versions/1.0.0) and [MCP Server Spot](https://www.mcpserverspot.com/servers/gptenv-x402-service-catalog) list the free MCP search endpoint. [MCP Servers](https://mcpservers.org/submit) and [MCP.Directory](https://mcp.directory/submit) accepted the catalog for review. MCP.Directory also accepted the [buyer skill](skills/gptenv-x402-checks/SKILL.md) for review.
 - [x402scan](https://www.x402scan.com/server/70ac3508-8be5-4da6-8f53-ddba1cfc1233) and [Agent402](https://agent402.tools/api/index?seller=https%3A%2F%2Fgptenv-x402-catalog.defcronyke.workers.dev) expose all 106 paid URLs.
 - [Wever Agent Directory](https://weverlabs.com/directory/) lists the storefront and its free MCP search endpoint.
 - Agent Tools lists the [106-resource x402 catalog](https://agent-tools.cloud/services/gptenv-x402-catalog-defcronyke-workers-dev-sub3435) and its [free MCP directory](https://agent-tools.cloud/api/v1/mcp/servers/gptenv-x402-service-catalog). Keep the `AGENT_TOOLS_HOST_PROOF` binding for ownership rechecks.
