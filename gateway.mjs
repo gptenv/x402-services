@@ -12,6 +12,8 @@ const base = 'eip155:8453';
 const price = '0.04';
 const usdc = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
 const outputSchema = { type:'object' };
+const checkoutHeader = 'X-Gptenv-Checkout';
+const invalidRequest = 'Request does not match the OpenAPI input schema.';
 const escapeHTML = value => value.replace(/[&<>"']/g, char => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;',
 })[char]);
@@ -26,7 +28,7 @@ function checkout(c, service, paths, payTo) {
   const endpoint = new URL(paths.paid, c.req.url).href;
   const example = new URL(paths.example, c.req.url).href;
   return landing(c, service.name, `
-    <p><a href="${paths.root}">Service details</a></p>
+    <p><a href="${paths.root}">Service details</a> · <a href="${paths.spec}">Request schema</a></p>
     <p><strong>0.04 USDC on Base</strong> for one request. Recipient <code>${payTo}</code>.</p>
     <section id="buy-comparison" data-endpoint="${escapeHTML(endpoint)}" data-example="${escapeHTML(example)}"
       data-recipient="${payTo}" data-price="0.04" data-amount="40000">
@@ -159,7 +161,12 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
 
   for (const entry of entries) {
     const { service, paths, result } = entry;
-    app.use(paths.paid, cors({ allowMethods:['POST'], allowHeaders:['Content-Type','Payment-Signature'],
+    function logCheckout(c, stage) {
+      const opsProbe = c.req.header('User-Agent')?.startsWith('gptenv-x402-Operations/');
+      if (!opsProbe) console.info({event:'gptenv_x402_browser_checkout',service:service.slug,stage});
+    }
+
+    app.use(paths.paid, cors({ allowMethods:['POST'], allowHeaders:['Content-Type','Payment-Signature',checkoutHeader],
       exposeHeaders:['Payment-Required','Payment-Response'] }));
     app.use(paths.paid, bodyLimit({ maxSize:131072 }));
     app.get(paths.root, c => landing(c, service.name,
@@ -173,7 +180,9 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     if (browserCheckoutScript) {
       app.get(paths.root+'/buy', c => {
         const payTo = address(c);
-        return payTo ? checkout(c,service,paths,payTo) : c.text('Payment configuration unavailable.',503);
+        if (!payTo) return c.text('Payment configuration unavailable.',503);
+        logCheckout(c, 'page');
+        return checkout(c,service,paths,payTo);
       });
     }
     app.get(paths.root + '/.well-known/x402', c => c.json({ x402Version:2,
@@ -194,16 +203,29 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     app.post(paths.paid, async (c, next) => {
       const payTo = address(c);
       if (!payTo) return c.json({error:'Payment configuration unavailable.'},503);
-      if (c.req.header('Payment-Signature')) {
+      const browser = browserCheckoutScript && c.req.header(checkoutHeader) === 'browser';
+      const signed = Boolean(c.req.header('Payment-Signature'));
+      if (browser || signed) {
+        let request;
         try {
-          const request = service.schema.parse(await c.req.json());
-          c.set('result', service.run(request));
-        } catch (error) {
-          return c.json({error:error instanceof z.ZodError ? 'Request does not match the OpenAPI input schema.' : error.message},400);
+          request = service.schema.parse(await c.req.json());
+        } catch {
+          if (browser) logCheckout(c, signed ? 'signed_request_invalid' : 'quote_request_invalid');
+          return c.json({error:invalidRequest},400);
         }
+        if (signed) {
+          try {
+            c.set('result', service.run(request));
+          } catch (error) {
+            if (browser) logCheckout(c, 'signed_request_invalid');
+            return c.json({error:error.message},400);
+          }
+        }
+        if (browser && signed) logCheckout(c, 'signed_request_validated');
       }
       const response = await middlewareFor(payTo)(c, next);
       if (response?.status === 402 && response.headers.has('payment-required')) {
+        if (browser && !signed) logCheckout(c, 'quote');
         const headers = new Headers(response.headers);
         headers.set('Content-Type','application/json; charset=utf-8');
         headers.set('Cache-Control','no-store');

@@ -123,3 +123,32 @@ test('one facilitator initialization serves all routes on the same payout addres
   }
   assert.equal(supportRequests,1);
 });
+
+test('browser checkout rejects a schema mismatch before asking for a payment', async t => {
+  t.mock.method(console, 'info', () => {});
+  let facilitatorCalls = 0;
+  t.mock.method(globalThis, 'fetch', async () => {
+    facilitatorCalls++;
+    return Response.json({kinds:[{x402Version:2,scheme:'exact',network:'eip155:8453'}],extensions:[],signers:{}});
+  });
+  const service = services[0];
+  const app = createApp([service], {browserCheckoutScript:'/* bundled checkout */'});
+  const endpoint = origin + '/' + service.slug + '/v1/check';
+  const plain = {'Content-Type':'application/json'};
+  const checkout = {...plain, 'X-Gptenv-Checkout':'browser'};
+  for (const body of ['{}', '{']) {
+    const invalid = await app.request(endpoint,{method:'POST',headers:checkout,body},env);
+    assert.equal(invalid.status,400);
+    assert.equal(invalid.headers.has('Payment-Required'),false);
+    assert.equal((await invalid.json()).error,'Request does not match the OpenAPI input schema.');
+  }
+  assert.equal(facilitatorCalls,0);
+
+  const quote = await app.request(endpoint,{method:'POST',headers:checkout,body:JSON.stringify(service.example)},env);
+  assert.equal(quote.status,402);
+  assert.equal(decodePaymentRequiredHeader(quote.headers.get('Payment-Required')).accepts[0].payTo,recipient);
+
+  const discovery = await app.request(endpoint,{method:'POST',headers:plain,body:'{}'},env);
+  assert.equal(discovery.status,402);
+  assert.equal(facilitatorCalls,1);
+});

@@ -24,7 +24,7 @@ function update(message) {
 }
 
 function post(body, signature) {
-  const headers = { 'Content-Type': 'application/json' };
+  const headers = { 'Content-Type': 'application/json', 'X-Gptenv-Checkout': 'browser' };
   if (signature) headers['Payment-Signature'] = signature;
   return fetch(endpoint, {
     method: 'POST', headers, body,
@@ -67,6 +67,9 @@ preview.addEventListener('click', async () => {
     const body = JSON.stringify(parsed);
     if (new TextEncoder().encode(body).length > 131072) throw new Error('The request exceeds 128 KiB.');
     const response = await post(body);
+    if (response.status === 400) {
+      throw new Error('This JSON does not match the service request schema. Open Request schema or load the worked example.');
+    }
     const quote = verifyBrowserQuote(response, { endpoint, recipient, amount });
     quoted = { body, quote };
     status.textContent = `Quote verified. Your wallet will ask you to authorize one payment of ${price} USDC on Base.`;
