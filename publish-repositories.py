@@ -61,7 +61,8 @@ def publish(slug, item, root, recipient):
         run(["git", "add", "-A"], directory)
         run(["git", "-c", "commit.gpgsign=false", "commit", "-m", "Publish " + slug + " x402 service"], directory)
         run(["gh", "repo", "create", name, "--public", "--source", str(directory),
-             "--remote", "origin", "--push", "--homepage", HOST + "/" + slug], directory)
+             "--remote", "origin", "--push", "--homepage", HOST + "/" + slug,
+             "--description", item["description"]], directory)
         lookup = run(["gh", "api", "repos/" + name])
 
     repo = json.loads(lookup.stdout)

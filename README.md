@@ -2,7 +2,7 @@
 
 106 task-specific APIs for software delivery, data operations, research, publishing, commerce, logistics, education, and creative production. Every service has its own public GitHub repository with a deterministic implementation, request schema, test, and synthetic example.
 
-[Live storefront](https://gptenv-x402-catalog.defcronyke.workers.dev/) · [Service and repository index](CATALOG.md) · [OpenAPI](https://gptenv-x402-catalog.defcronyke.workers.dev/openapi.json) · [x402 catalog](https://gptenv-x402-catalog.defcronyke.workers.dev/.well-known/x402)
+[Live storefront](https://gptenv-x402-catalog.defcronyke.workers.dev/) · [Service and repository index](CATALOG.md) · [Find gptenv x402 repos on GitHub](https://github.com/search?q=org%3Agptenv+topic%3Ax402&type=repositories) · [OpenAPI](https://gptenv-x402-catalog.defcronyke.workers.dev/openapi.json) · [x402 catalog](https://gptenv-x402-catalog.defcronyke.workers.dev/.well-known/x402)
 
 ## Marketplace discovery
 
