@@ -35,6 +35,7 @@ const offers = [
 ];
 
 const remoteReviews = offers.map(({ slug, title, scope, catalogSlug, listing }) => ({
+  slug,
   title,
   scope,
   catalogSlug,
@@ -45,6 +46,7 @@ const remoteReviews = offers.map(({ slug, title, scope, catalogSlug, listing }) 
 export const teamReviews = [
   ...remoteReviews,
   {
+    slug: 'invoice-three-way-match',
     title: 'Invoice reconciliation pilot',
     scope: 'Reconcile one redacted invoice batch against purchase order and receipt exports.',
     catalogSlug: 'invoice-three-way-match',

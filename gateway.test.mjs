@@ -3,10 +3,38 @@ import test from 'node:test';
 import { decodePaymentRequiredHeader } from '@x402/core/http';
 import { createApp } from './gateway.mjs';
 import { services } from './catalog.mjs';
+import { teamReviews } from './team-reviews.mjs';
 
 const origin = 'https://catalog.test';
 const recipient = '0x' + '1'.repeat(40);
 const env = {PAY_TO:recipient};
+
+test('team review escrow links redirect to fixed listings and count browser handoffs', async t => {
+  const app = createApp(services, { teamReviews });
+  const records = [];
+  t.mock.method(console, 'info', event => records.push(event));
+  const index = await (await app.request(origin + '/team-reviews', {}, env)).text();
+  const invoice = await (await app.request(origin + '/invoice-three-way-match/team-review', {}, env)).text();
+  const slug = 'invoice-three-way-match';
+  const path = '/team-reviews/' + slug + '/escrow';
+  for (const review of teamReviews) {
+    const escrowPath = '/team-reviews/' + review.slug + '/escrow';
+    assert(index.includes('href="' + escrowPath + '"'));
+    const link = await app.request(origin + escrowPath, {}, env);
+    assert.equal(link.headers.get('Location'), review.escrow);
+  }
+  assert(invoice.includes('href="' + path + '"'));
+  const destination = 'https://wurk.fun/store/358b55d0-f9ea-4bf3-b771-d9cbe928c481';
+  const headers = { 'Sec-Fetch-Mode':'navigate', Referer:'https://the402.dev/e/sample?private=1' };
+  const redirect = await app.request(origin + path + '?next=https://example.invalid/', {headers}, env);
+  assert.equal(redirect.status, 302);
+  assert.equal(redirect.headers.get('Location'), destination);
+  assert.equal(redirect.headers.get('Cache-Control'), 'no-store');
+  assert.equal((await app.request(origin + path, {headers:{...headers, 'Sec-Purpose':'prefetch'}}, env)).status, 302);
+  assert.equal((await app.request(origin + path, {headers:{...headers, 'User-Agent':'gptenv-x402-Operations/1.0'}}, env)).status, 302);
+  assert.equal((await app.request(origin + '/team-reviews/unknown/escrow', {headers}, env)).status, 404);
+  assert.deepEqual(records, [{event:'gptenv_x402_storefront', stage:'team_review_escrow', source:'the402', service:slug}]);
+});
 
 test('storefront records bounded referral labels and excludes operations probes', async t => {
   const app = createApp([services[0]], {browserCheckoutScript:'/* bundled checkout */'});

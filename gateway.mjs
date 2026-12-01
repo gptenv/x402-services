@@ -49,6 +49,7 @@ const referralSources = new Map([
   ['agent-control.net', 'agent-control'],
   ['agent-tools.cloud', 'agent-tools'],
   ['agent402.tools', 'agent402'],
+  ['board.sarnai.dev', 'sarnai'],
   ['fiatdock.com', 'fiatdock'],
   ['github.com', 'github'],
   ['lumierepaycheck.org', 'lumiere'],
@@ -58,6 +59,7 @@ const referralSources = new Map([
   ['payapi.market', 'payapi'],
   ['registry.modelcontextprotocol.io', 'mcp-registry'],
   ['settled.tools', 'settled'],
+  ['the402.dev', 'the402'],
   ['true402.dev', 'true402'],
   ['x402scan.com', 'x402scan'],
 ]);
@@ -299,6 +301,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     }));
   }
   const reviewLinks = teamReviews.length > 0;
+  const escrowPath = review => '/team-reviews/' + review.slug + '/escrow';
   const invoiceReview = reviewsByService.get('invoice-three-way-match');
   const invoiceReviewPath = '/invoice-three-way-match/team-review';
   const invoiceReportPath = invoiceReviewPath + '/example';
@@ -314,10 +317,20 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
   if (reviewLinks) {
     app.get('/team-reviews', logVisit('team_reviews'), c => landing(c, 'Team reviews',
       '<p><a href="/">Browse the x402 catalog</a></p><p>Each direct review is C$1,000. Open the offer for scope, scheduling and payment details, or check the current escrow quote on WURK.</p>'
-      + teamReviews.map(({ title, scope, details, escrow }) => '<section><h2>' + escapeHTML(title)
-        + '</h2><p>' + escapeHTML(scope) + '</p><p><a href="' + escapeHTML(details)
-        + '">Review scope and booking</a> · <a href="' + escapeHTML(escrow)
+      + teamReviews.map(review => '<section><h2>' + escapeHTML(review.title)
+        + '</h2><p>' + escapeHTML(review.scope) + '</p><p><a href="' + escapeHTML(review.details)
+        + '">Review scope and booking</a> · <a href="' + escapeHTML(escrowPath(review))
         + '">View WURK escrow listing</a></p></section>').join('')));
+    for (const review of teamReviews) {
+      app.get(escrowPath(review), c => {
+        if (!/prefetch/i.test(c.req.header('Sec-Purpose') ?? '')) {
+          logStorefront(c, 'gptenv_x402_storefront', 'team_review_escrow', review.slug);
+        }
+        c.header('Cache-Control', 'no-store');
+        c.header('Referrer-Policy', 'no-referrer');
+        return c.redirect(review.escrow);
+      });
+    }
   }
   if (invoiceReview) {
     const invoice = entries.find(entry => entry.service.slug === invoiceReview.catalogSlug);
@@ -332,7 +345,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       + '<p>Provide up to 200 invoice lines, 200 purchase order lines and 400 receipt rows with stable matching IDs. Share redacted column headers first so we can agree on the inputs. Remove bank details, personal information and credentials.</p>'
       + '<h2>Book the pilot</h2><p>Delivery within three days of receiving the agreed inputs. Direct payment is due after scope is confirmed and before work begins.</p>'
       + '<p><a href="mailto:jeremy@jeremycarter.ca?subject=' + subject + '&amp;body=' + brief
-      + '">Email Jeremy to book</a> · <a href="' + escapeHTML(invoiceReview.escrow) + '">Order with USDC escrow on WURK</a></p>'));
+      + '">Email Jeremy to book</a> · <a href="' + escapeHTML(escrowPath(invoiceReview)) + '">Order with USDC escrow on WURK</a></p>'));
     if (invoice) {
       const labels = {
         missing_order_line: 'Missing order line',
