@@ -17,11 +17,12 @@ test('kit quotes 49 USDC and delivers bytes only after settlement', async t => {
   const buyer = privateKeyToAccount(generatePrivateKey());
   const client = new x402Client().register('eip155:8453',new ExactEvmScheme(buyer))
     .setSpendControls({maxAmountPerPayment:'$49'});
-  const app = createKitApp({archiveDigest,prefix:'/commerce-kit'});
+  const app = createKitApp({archiveDigest,prefix:'/commerce-kit',browserScript:'/* bundle */'});
   const tx = '0x' + '9'.repeat(64);
   let allowSettlement = false;
   let attempts = 0;
-  t.mock.method(console,'info',()=>{});
+  const events = [];
+  t.mock.method(console,'info',event=>events.push(event));
   t.mock.method(globalThis,'fetch',async (url,options) => {
     const {pathname} = new URL(url);
     if (pathname === '/supported') return Response.json({kinds:[{x402Version:2,scheme:'exact',network:'eip155:8453'}],extensions:[],signers:{}});
@@ -35,7 +36,17 @@ test('kit quotes 49 USDC and delivers bytes only after settlement', async t => {
   });
   const bad = await app.fetch(new Request(endpoint),{...env,KIT_ZIP_HEAD:'bad'});
   assert.equal(bad.status,503);
-  const unpaid = await app.fetch(new Request(endpoint),env);
+  const page = await app.fetch(new Request('https://kit.test/commerce-kit',{
+    headers:{'Sec-Fetch-Mode':'navigate'},
+  }),env);
+  assert.match(await page.text(), /Command-line checkout/);
+  const operations = await app.fetch(new Request(endpoint, {
+    headers:{'X-Gptenv-Checkout':'browser','User-Agent':'gptenv-x402-Operations/1.0'},
+  }),env);
+  assert.equal(operations.status,402);
+  const unpaid = await app.fetch(new Request(endpoint,{
+    headers:{'X-Gptenv-Checkout':'browser'},
+  }),env);
   assert.equal(unpaid.status,402);
   assert.match(unpaid.headers.get('Content-Type'),/application\/json/);
   assert.equal(unpaid.headers.has('Content-Disposition'),false);
@@ -43,7 +54,7 @@ test('kit quotes 49 USDC and delivers bytes only after settlement', async t => {
   assert.equal(quote.accepts[0].amount,'49000000');
   assert.equal(quote.extensions.bazaar.info.input.method,'GET');
   const signedRequest = async (method = 'GET') => new Request(endpoint,{
-    method,headers:{'Payment-Signature':encodePaymentSignatureHeader(await client.createPaymentPayload(quote))},
+    method,headers:{'X-Gptenv-Checkout':'browser','Payment-Signature':encodePaymentSignatureHeader(await client.createPaymentPayload(quote))},
   });
   assert.equal((await app.fetch(await signedRequest('HEAD'),env)).status,405);
   assert.equal(attempts,0);
@@ -58,4 +69,6 @@ test('kit quotes 49 USDC and delivers bytes only after settlement', async t => {
   assert.equal(paid.headers.get('X-Content-SHA256'),archiveDigest);
   assert.equal(decodePaymentResponseHeader(paid.headers.get('Payment-Response')).transaction,tx);
   assert.deepEqual(Buffer.from(await paid.arrayBuffer()),bytes);
+  assert.deepEqual(events.filter(event=>event.event==='commerce_kit_checkout').map(event=>event.stage),
+    ['page','quote','signed_request','signed_request']);
 });

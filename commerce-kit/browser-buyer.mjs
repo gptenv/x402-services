@@ -19,8 +19,10 @@ function update(message) {
 }
 
 function request(signature) {
+  const headers = {'X-Gptenv-Checkout':'browser'};
+  if (signature) headers['Payment-Signature'] = signature;
   return fetch(endpoint, {
-    headers:signature ? {'Payment-Signature':signature} : {},
+    headers,
     credentials:'omit', redirect:'error', cache:'no-store', signal:AbortSignal.timeout(30000),
   });
 }

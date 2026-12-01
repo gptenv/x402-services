@@ -107,6 +107,8 @@ node commerce-kit/buy.mjs --quote
 
 The quote command needs no wallet. To purchase, load a funded Base wallet's key into the local `X402_BUYER_KEY` environment variable with your wallet or secret manager and run `node commerce-kit/buy.mjs --pay commerce-cutover-qa-kit.zip`. This authorizes one **49 USDC** payment. The command saves the ZIP to a new file only after checking its SHA-256, and prints the Base settlement receipt.
 
+Kit browser checkout reports page loads, unsigned quotes, and received signed requests as `commerce_kit_checkout` stages. These are request counts. Reconcile `commerce_kit_settlement` with Base before counting a sale.
+
 ## Sponsor ongoing maintenance
 
 Support public schemas, examples, and service maintenance through GitHub Sponsors. [Sponsor gptenv](https://github.com/sponsors/gptenv) · [Sponsor Jeremy Carter](https://github.com/sponsors/defcron)

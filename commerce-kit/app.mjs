@@ -16,6 +16,7 @@ const digest = '62d510349b19a2cb46e023ba676d37672d4e9a01cd6b03457e67d058f4f54687
 const description = 'Download offline Python checks for CSV locale normalization and inventory reconciliation, with synthetic examples and a sign-off worksheet.';
 const escrow = 'https://wurk.fun/store/05126bad-2c6b-4b87-a717-69d2cf492bf2';
 const support = 'mailto:jeremy@jeremycarter.ca';
+const commandLine = 'https://github.com/gptenv/x402-services#download-the-offline-commerce-qa-kit';
 export const kitOffer = Object.freeze({name, description, filename, network, amount, price, asset, digest, escrow});
 const security = {
   'Cache-Control': 'no-store',
@@ -24,6 +25,11 @@ const security = {
   'Referrer-Policy': 'no-referrer',
 };
 const payAddress = env => /^0x[0-9a-f]{40}$/i.test(env?.PAY_TO ?? '') ? env.PAY_TO : null;
+
+function logCheckout(c, stage) {
+  if (c.req.header('User-Agent')?.startsWith('gptenv-x402-Operations/')) return;
+  console.info({event:'commerce_kit_checkout',stage});
+}
 
 export function createKitApp({browserScript, facilitatorUrl = 'https://facilitator.payai.network', archiveDigest = digest, prefix = ''} = {}) {
   const app = new Hono();
@@ -88,6 +94,7 @@ export function createKitApp({browserScript, facilitatorUrl = 'https://facilitat
   app.get(root, async c => {
     const recipient = payAddress(c.env);
     const ready = Boolean(recipient && await getArchive(c.env) && browserScript);
+    if (ready && c.req.header('Sec-Fetch-Mode') === 'navigate') logCheckout(c,'page');
     const checkout = ready ? `
       <section id="kit-checkout" data-endpoint="${path}" data-recipient="${recipient}" data-amount="${amount}" data-sha256="${archiveDigest}">
         <button id="quote" type="button" disabled>Check price</button>
@@ -108,7 +115,7 @@ export function createKitApp({browserScript, facilitatorUrl = 'https://facilitat
         <p>The synthetic inventory export reports one missing event, one unexpected event, one changed event, and one duplicate target row. For event <code>evt-03</code>, the location changed from <code>VAN</code> to <code>TOR</code> and the quantity delta changed from <code>10</code> to <code>8</code>.</p>
       </details>
       <p><strong>49 USDC on Base</strong> for an immediate ZIP download.</p>${checkout}
-      <p><a href="${escrow}">Order on WURK for US$49 with chat delivery</a> · <a href="${openapiPath}">API instructions</a> · <a href="${support}">Support</a></p></main></html>`, 200, security);
+      <p><a href="${escrow}">Order on WURK for US$49 with chat delivery</a> · <a href="${commandLine}">Command-line checkout</a> · <a href="${openapiPath}">API instructions</a> · <a href="${support}">Support</a></p></main></html>`, 200, security);
   });
   if (prefix) app.get(prefix + '/', c => c.redirect(root, 308));
   if (browserScript) app.get(scriptPath, c => c.body(browserScript, 200, {'Content-Type':'application/javascript', 'X-Content-Type-Options':'nosniff'}));
@@ -133,9 +140,13 @@ export function createKitApp({browserScript, facilitatorUrl = 'https://facilitat
     const recipient = payAddress(c.env);
     const bytes = await getArchive(c.env);
     if (!recipient || !bytes) return c.json({error:'Checkout unavailable.'},503,security);
+    const browser = c.req.header('X-Gptenv-Checkout') === 'browser';
+    const signed = Boolean(c.req.header('Payment-Signature'));
+    if (browser && signed) logCheckout(c,'signed_request');
     c.set('kit', bytes);
     const response = await payment(recipient)(c,next);
     if (response?.status === 402 && response.headers.has('Payment-Required')) {
+      if (browser && !signed) logCheckout(c,'quote');
       const headers = new Headers(response.headers);
       headers.set('Content-Type','application/json; charset=utf-8');
       headers.set('Cache-Control','no-store');
