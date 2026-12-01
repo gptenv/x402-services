@@ -228,6 +228,13 @@ test('browser checkout rejects a schema mismatch before asking for a payment', a
   assert.equal(quote.status,402);
   assert.equal(decodePaymentRequiredHeader(quote.headers.get('Payment-Required')).accepts[0].payTo,recipient);
 
+  const page = await app.request(origin + '/' + service.slug + '/buy', {}, env);
+  const scriptURL = (await page.text()).match(/src="(\/assets\/browser-buyer\.js\?v=[0-9a-f]{16})"/)?.[1];
+  assert.ok(scriptURL);
+  const script = await app.request(origin + scriptURL, {}, env);
+  assert.equal(script.headers.get('Cache-Control'),'no-cache');
+  assert.equal(await script.text(),'/* bundled checkout */');
+
   const discovery = await app.request(endpoint,{method:'POST',headers:plain,body:'{}'},env);
   assert.equal(discovery.status,402);
   assert.equal(facilitatorCalls,1);

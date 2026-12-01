@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { Hono } from 'hono';
 import { accepts } from 'hono/accepts';
 import { bodyLimit } from 'hono/body-limit';
@@ -124,7 +125,7 @@ function landing(c, title, content, headers = {}, status = 200) {
     + escapeHTML(title) + '</h1>' + content + '</main></html>', status, headers);
 }
 
-function checkout(c, service, paths, payTo, relatedOffers, receipt) {
+function checkout(c, service, paths, payTo, relatedOffers, receipt, scriptURL) {
   const endpoint = new URL(paths.paid, c.req.url).href;
   const example = new URL(paths.example, c.req.url).href;
   const sample = c.req.query('sample') === '1'
@@ -178,7 +179,7 @@ function checkout(c, service, paths, payTo, relatedOffers, receipt) {
       <a id="settlement-link" hidden>View Base settlement</a>
       <pre id="comparison-output" hidden></pre>
     </section><style>button{min-height:44px;padding:.4rem .7rem;font:inherit}</style>
-    <script type="module" src="/assets/browser-buyer.js"></script>`, {
+    <script type="module" src="${scriptURL}"></script>`, {
     'Cache-Control':'no-store',
     'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
     'Referrer-Policy':'no-referrer',
@@ -294,9 +295,13 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       ...describeReview(review), ...(review.catalogSlug && { catalog_slug: review.catalogSlug }),
     })));
   app.get('/health', c => c.json({ status:'ok', services:entries.length }));
+  const scriptPath = '/assets/browser-buyer.js';
+  const scriptURL = browserCheckoutScript && (scriptPath + '?v='
+    + createHash('sha256').update(browserCheckoutScript).digest('hex').slice(0, 16));
   if (browserCheckoutScript) {
-    app.get('/assets/browser-buyer.js', c => c.body(browserCheckoutScript, 200, {
+    app.get(scriptPath, c => c.body(browserCheckoutScript, 200, {
       'Content-Type':'text/javascript; charset=utf-8',
+      'Cache-Control':'no-cache',
       'X-Content-Type-Options':'nosniff',
     }));
   }
@@ -544,7 +549,8 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
         const payTo = address(c);
         if (!payTo) return c.text('Payment configuration unavailable.',503);
         logCheckout(c, 'page');
-        return checkout(c,service,paths,payTo,teamPilotLinks + offlineKitLink,paidDeliveryURL(c, service, paths));
+        return checkout(c,service,paths,payTo,teamPilotLinks + offlineKitLink,
+          paidDeliveryURL(c, service, paths),scriptURL);
       });
     }
     app.get(paths.root + '/.well-known/x402', c => c.json({ x402Version:2,
