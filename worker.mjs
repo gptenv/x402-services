@@ -2,6 +2,7 @@
 import { createApp } from './gateway.mjs';
 import { services } from './catalog.mjs';
 import { registerCatalogMcp } from './catalog-mcp.mjs';
+import { teamReviews } from './team-reviews.mjs';
 import browserCheckoutScript from './generated/browser-buyer.js';
 
-export default createApp(services, { browserCheckoutScript, registerCatalogMcp });
+export default createApp(services, { browserCheckoutScript, registerCatalogMcp, teamReviews });

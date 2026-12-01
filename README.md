@@ -24,6 +24,10 @@ Each custom POST costs **0.04 USDC on Base** using x402 V2 exact payments. Start
 
 For a browser wallet, choose **Pay with a browser wallet** on the service page. Load the sample or paste a redacted request. **Check price** validates the request schema and makes an unsigned request. **Pay** asks your wallet to approve one payment and shows the Base receipt after settlement. The browser includes the provider’s Bazaar declaration with the payment payload so eligible purchases can support facilitator discovery.
 
+## Book a team review
+
+The [team-review page](https://gptenv-x402-catalog.defcronyke.workers.dev/team-reviews) links the five C$1,000 direct offers and their existing WURK escrow listings. Read the scope and checkout terms on the selected offer.
+
 ## Sponsor ongoing maintenance
 
 Support public schemas, examples, and service maintenance through GitHub Sponsors. [Sponsor gptenv](https://github.com/sponsors/gptenv) · [Sponsor Jeremy Carter](https://github.com/sponsors/defcron)

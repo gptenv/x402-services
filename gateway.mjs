@@ -61,7 +61,7 @@ const pathsFor = slug => ({
   spec: '/' + slug + '/openapi.json',
 });
 
-export function createApp(services, { facilitatorUrl = 'https://facilitator.payai.network', browserCheckoutScript, registerCatalogMcp } = {}) {
+export function createApp(services, { facilitatorUrl = 'https://facilitator.payai.network', browserCheckoutScript, registerCatalogMcp, teamReviews = [] } = {}) {
   const app = new Hono();
   const address = c => /^0x[0-9a-f]{40}$/i.test(c.env?.PAY_TO ?? '') ? c.env.PAY_TO : null;
   const absolute = (c, path) => new URL(path, c.req.url).href;
@@ -125,9 +125,20 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       'X-Content-Type-Options':'nosniff',
     }));
   }
+  const reviewLinks = teamReviews.length > 0;
+  if (reviewLinks) {
+    app.get('/team-reviews', c => landing(c, 'Team reviews',
+      '<p><a href="/">Browse the x402 catalog</a></p><p>Each direct review is C$1,000. Open the offer for scope, scheduling and payment details, or check the current escrow quote on WURK.</p>'
+      + teamReviews.map(({ title, scope, details, escrow }) => '<section><h2>' + escapeHTML(title)
+        + '</h2><p>' + escapeHTML(scope) + '</p><p><a href="' + escapeHTML(details)
+        + '">Review scope and booking</a> · <a href="' + escapeHTML(escrow)
+        + '">View WURK escrow listing</a></p></section>').join('')));
+  }
+
   app.get('/', c => landing(c, 'gptenv x402 services',
     '<p>Use a free worked example to check the input and output. A custom request costs 0.04 USDC on Base.</p>'
-      + '<p><a href="/.well-known/x402">x402 catalog</a> · <a href="mailto:jeremy@jeremycarter.ca">Support</a></p>'
+      + '<p><a href="/.well-known/x402">x402 catalog</a> · <a href="mailto:jeremy@jeremycarter.ca">Support</a>'
+      + (reviewLinks ? ' · <a href="/team-reviews">Team reviews</a>' : '') + '</p>'
       + (registerCatalogMcp ? '<p>Free MCP search and examples at <code>' + escapeHTML(absolute(c, '/mcp')) + '</code>.</p>' : '')
       + sponsorLinks + '<ul>'
       + entries.map(({ service, paths }) => '<li><a href="' + paths.root + '">' + escapeHTML(service.name)
@@ -145,7 +156,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     }])),
   }) : c.json({error:'Payment configuration unavailable.'},503));
   app.get('/robots.txt', c => c.text('Sitemap: ' + absolute(c,'/sitemap.txt') + '\n'));
-  app.get('/sitemap.txt', c => c.text(['/',...entries.map(entry=>entry.paths.root)].map(path=>absolute(c,path)).join('\n')+'\n'));
+  app.get('/sitemap.txt', c => c.text(['/',...(reviewLinks ? ['/team-reviews'] : []),...entries.map(entry=>entry.paths.root)].map(path=>absolute(c,path)).join('\n')+'\n'));
   app.get('/:proof{[a-f0-9]+\\.txt}', c => {
     const key=c.env?.INDEXNOW_KEY;
     if (!/^[a-f0-9]{32}$/.test(key??'') || c.req.param('proof')!==key+'.txt') return c.notFound();
@@ -158,6 +169,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     '',
     '- [Full x402 catalog](' + absolute(c,'/.well-known/x402') + ')',
     ...(registerCatalogMcp ? ['- [Free MCP directory](' + absolute(c, '/mcp') + ')'] : []),
+    ...(reviewLinks ? ['- [Team reviews and escrow listings](' + absolute(c, '/team-reviews') + ')'] : []),
     '- [Full OpenAPI document](' + absolute(c,'/openapi.json') + ')',
     '',
     ...entries.map(({service,paths})=>'- ['+service.name+']('+absolute(c,paths.root)+'): '+service.description),
