@@ -22,6 +22,7 @@
 - [Agent Control](https://agent-control.net/directory/agent_204ac5a461f2af92c93cab24) lists the storefront in its free pay-per-call directory.
 - [TensorBlock MCP Index](https://github.com/TensorBlock/awesome-mcp-servers/issues/7554) has an open submission for the free MCP search and service-details tools.
 - [Awesome x402](https://github.com/xpaysh/awesome-x402/pull/2444) has the catalog under review as a production example. [Recall Kitchen’s directory](https://github.com/Recall-Kitchen/awesome-x402-mcp-services/pull/179) has the five Release and Data QA tools under review as a hosted paid MCP service.
+- [Skills.sh](https://www.skills.sh/gptenv/x402-services/gptenv-x402-checks) lists the buyer skill. [Awesome Agent Extensions](https://github.com/jyjyxt/awesome-agent-extensions/pull/23) has the skill under review in Data, Research & Knowledge.
 - [Index Agentica](https://github.com/Drudley/indexagentica/issues/71) has an open catalog submission with links to the free MCP and x402 discovery documents.
 - [Agent Bazaar bulk intake](https://github.com/SaylorInnovations/open-x402-bazaar/issues/11) received a request for all 106 endpoints after the automated intake returned an error. Publication is pending.
 - Participating search engines received the sitemap URLs through IndexNow. Check indexing separately.
