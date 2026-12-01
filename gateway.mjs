@@ -20,6 +20,9 @@ const paycheckTestPriority = [
   'invoice-three-way-match', 'archive-custody-replay', 'caption-timeline-qa',
   'ci-critical-path-budget', 'warehouse-bin-move-audit', 'delimited-record-shape',
 ];
+const paidDeliveryReceipts = new Map([
+  ['invoice-three-way-match', 'rcpt_ba7517b34d544ed6a20c'],
+]);
 const sponsorLinks = '<p>Support catalog maintenance through GitHub Sponsors. '
   + '<a href="https://github.com/sponsors/gptenv">Sponsor gptenv</a> · '
   + '<a href="https://github.com/sponsors/defcron">Sponsor Jeremy Carter</a></p>';
@@ -317,12 +320,15 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     app.use(paths.paid, cors({ allowMethods:['POST'], allowHeaders:['Content-Type','Payment-Signature',checkoutHeader],
       exposeHeaders:['Payment-Required','Payment-Response'] }));
     app.use(paths.paid, bodyLimit({ maxSize:131072 }));
+    const receipt = paidDeliveryReceipts.get(service.slug);
     app.get(paths.root, logVisit('service', service.slug), c => landing(c, service.name,
       '<p>' + escapeHTML(service.description) + '</p><p>Custom requests cost 0.04 USDC on Base.</p>'
       + '<p><a href="' + paths.example + '">Download example JSON</a> · <a href="' + paths.spec
       + '">OpenAPI</a> · <a href="https://github.com/gptenv/' + service.slug + '">Source and usage</a></p>'
       + (browserCheckoutScript ? '<p><a href="' + paths.root + '/buy">Pay with a browser wallet</a> · <a href="'
         + paths.root + '/buy?sample=1">Open example in checkout</a></p>' : '')
+      + (receipt ? '<p>Lumière PayCheck verified paid delivery on Base. <a href="https://lumierepaycheck.org/v1/test-receipts?id='
+        + receipt + '&amp;url=' + encodeURIComponent(absolute(c, paths.paid)) + '">View the signed test receipt</a>.</p>' : '')
       + '<p>POST a JSON request to <code>' + paths.paid + '</code> with an x402 V2 client.</p>'
       + '<h2>Worked example</h2><h3>Request</h3><pre>'
       + escapeHTML(JSON.stringify(service.example, null, 2)) + '</pre><h3>Result</h3><pre>'
