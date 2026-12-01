@@ -454,7 +454,9 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       + sponsorLinks + '<ul>'
       + matches.map(({ service, paths }) => '<li><a href="' + paths.root + '">' + escapeHTML(service.name)
         + '</a> — ' + escapeHTML(service.description) + '</li>').join('') + '</ul>'
-      + (query ? '' : '<footer><a href="https://stunlist.com/" rel="noopener">Find this catalog on StunList</a></footer>'),
+      + (query ? '' : '<footer><a href="https://stunlist.com" rel="noopener">'
+        + '<img src="https://stunlist.com/badge.svg" alt="StunList" width="220" height="56" loading="lazy" referrerpolicy="no-referrer">'
+        + '</a></footer>'),
       query ? {'X-Robots-Tag':'noindex, follow'} : {});
   });
   const publishCatalog = async c => {
