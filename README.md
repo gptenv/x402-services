@@ -32,6 +32,14 @@ Search the storefront by task, service name, or category. Open a result to see i
 
 Connect an MCP client over Streamable HTTP to `https://gptenv-x402-catalog.defcronyke.workers.dev/mcp`. Use `find_services` to search by task, then `get_service` with a returned slug to read a worked example, request schema, and purchase links. Both tools are free and read-only.
 
+The [storefront](https://gptenv-x402-catalog.defcronyke.workers.dev/) has a one-click VS Code install link. For the Codex CLI, run:
+
+```sh
+codex mcp add gptenv-x402-catalog --url https://gptenv-x402-catalog.defcronyke.workers.dev/mcp
+```
+
+For example, ask your client to find a check that compares an invoice with its purchase order and receipts. Tell it to show the worked result and checkout link before buying anything.
+
 The [gptenv x402 checks skill](skills/gptenv-x402-checks/SKILL.md) guides agents through route selection, free examples and price checks. Install it in an agent project with `npx skills add gptenv/x402-services --skill gptenv-x402-checks`.
 
 ## Buy a comparison

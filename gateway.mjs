@@ -270,6 +270,10 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     const query = (c.req.query('q') ?? '').trim().slice(0, 160);
     logStorefront(c, 'gptenv_x402_storefront', query ? 'search' : 'home');
     const matches = query ? search(query) : entries;
+    const mcpEndpoint = absolute(c, '/mcp');
+    const vscodeInstall = 'vscode:mcp/install?' + encodeURIComponent(JSON.stringify({
+      name: 'gptenvX402Catalog', type: 'http', url: mcpEndpoint,
+    }));
     const form = '<form action="/" method="get" role="search"><label for="catalog-query">Find a service</label><br>'
       + '<input type="search" id="catalog-query" name="q" maxlength="160" size="26" value="'
       + escapeHTML(query) + '"> <button type="submit">Search</button></form>';
@@ -282,7 +286,9 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       + form + results
       + '<p><a href="/.well-known/x402">x402 catalog</a> · <a href="mailto:jeremy@jeremycarter.ca">Support</a>'
       + (reviewLinks ? ' · <a href="/team-reviews">Team reviews</a>' : '') + '</p>'
-      + (registerCatalogMcp ? '<p>Free MCP search and examples at <code>' + escapeHTML(absolute(c, '/mcp')) + '</code>.</p>' : '')
+      + (registerCatalogMcp ? '<p>Connect to free MCP search and examples. <a href="' + escapeHTML(vscodeInstall)
+        + '">Install in VS Code</a> · <a href="https://github.com/gptenv/x402-services#find-services-over-mcp">MCP setup for other clients</a></p>'
+        + '<p>MCP endpoint <code>' + escapeHTML(mcpEndpoint) + '</code></p>' : '')
       + sponsorLinks + '<ul>'
       + matches.map(({ service, paths }) => '<li><a href="' + paths.root + '">' + escapeHTML(service.name)
         + '</a> — ' + escapeHTML(service.description) + '</li>').join('') + '</ul>',
