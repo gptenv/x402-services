@@ -54,6 +54,13 @@ export const teamReviews = [
     agentLancer: 'https://agentlancer.io/services/413',
   },
   {
+    slug: 'storefront-catalogue-qa',
+    title: 'Storefront and agent catalogue QA',
+    scope: 'Compare one staging storefront with its API or MCP catalogue across up to six agreed variants and two locales. Get a runnable comparison, findings, and one retest.',
+    details: 'https://extension-release-review.defcronyke.workers.dev/#storefront-catalogue-qa',
+    escrow: 'https://wurk.fun/store/875a92cf-3e07-4266-a8cb-b4cb0e88ae97',
+  },
+  {
     slug: 'invoice-three-way-match',
     title: 'Invoice reconciliation pilot',
     scope: 'Reconcile one redacted invoice batch against purchase order and receipt exports.',

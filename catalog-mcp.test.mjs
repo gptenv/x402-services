@@ -40,6 +40,10 @@ test('MCP clients can discover services and inspect the canonical example withou
       url: review.details, price_cad: 1000, escrow_url: review.escrow,
     })));
 
+    const parityReview = reviews.structuredContent.reviews.find(review => review.title === 'Storefront and agent catalogue QA');
+    assert.equal(parityReview.url, 'https://extension-release-review.defcronyke.workers.dev/#storefront-catalogue-qa');
+    assert.equal(parityReview.escrow_url, 'https://wurk.fun/store/875a92cf-3e07-4266-a8cb-b4cb0e88ae97');
+
     const search = await client.callTool({ name: 'find_services', arguments: { query: 'invoice purchase order', limit: 3 } });
     assert.equal(search.structuredContent.services[0].slug, slug);
     assert.equal(search.structuredContent.services[0].example_checkout_url, origin + '/' + slug + '/buy?sample=1');
