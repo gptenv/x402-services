@@ -155,6 +155,10 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       method:'POST',headers:{'Content-Type':'application/json'},body:service.example,
     }])),
   }) : c.json({error:'Payment configuration unavailable.'},503));
+  app.get('/.well-known/agent-tools-verify.txt', c => {
+    const proof = c.env?.AGENT_TOOLS_HOST_PROOF;
+    return proof ? c.text(proof, 200, {'Cache-Control':'no-store'}) : c.notFound();
+  });
   app.get('/robots.txt', c => c.text('Sitemap: ' + absolute(c,'/sitemap.txt') + '\n'));
   app.get('/sitemap.txt', c => c.text(['/',...(reviewLinks ? ['/team-reviews'] : []),...entries.map(entry=>entry.paths.root)].map(path=>absolute(c,path)).join('\n')+'\n'));
   app.get('/:proof{[a-f0-9]+\\.txt}', c => {
