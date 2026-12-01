@@ -25,6 +25,8 @@ Search the storefront by task, service name, or category. Open a result to see i
 
 Connect an MCP client over Streamable HTTP to `https://gptenv-x402-catalog.defcronyke.workers.dev/mcp`. Use `find_services` to search by task, then `get_service` with a returned slug to read a worked example, request schema, and purchase links. Both tools are free and read-only.
 
+The [gptenv x402 checks skill](skills/gptenv-x402-checks/SKILL.md) guides agents through route selection, free examples and price checks. Install it in an agent project with `npx skills add gptenv/x402-services --skill gptenv-x402-checks`.
+
 ## Buy a comparison
 
 Each custom POST costs **0.04 USDC on Base** using x402 V2 exact payments. Start with the free example on the service’s page. Its request can be sent unsigned to preview the payment terms. To buy a result, use a funded x402 V2 client. Verify the price, chain, and recipient before approving payment. Retain the settlement receipt before retrying a request with an uncertain outcome. The free examples use synthetic data.
