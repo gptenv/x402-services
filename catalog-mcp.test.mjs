@@ -26,6 +26,7 @@ test('MCP clients can discover services and inspect the canonical example withou
     assert(tools.every(tool => tool.annotations.readOnlyHint));
     const kit = await client.callTool({name:'get_commerce_kit',arguments:{}});
     assert.equal(kit.structuredContent.price_usdc,'49.00');
+    assert.equal(kit.structuredContent.shieldz_url,'https://shieldz.cash/unlock/AF6Xu2uRdZeAy5FP6852');
     assert.equal(kit.structuredContent.method,'GET');
     assert.equal(kit.structuredContent.endpoint,origin + '/commerce-kit/v1/download');
     assert.equal(kit.structuredContent.pay_to,env.PAY_TO);

@@ -15,9 +15,10 @@ const asset = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
 const digest = '62d510349b19a2cb46e023ba676d37672d4e9a01cd6b03457e67d058f4f54687';
 const description = 'Download offline Python checks for CSV locale normalization and inventory reconciliation, with synthetic examples and a sign-off worksheet.';
 const escrow = 'https://wurk.fun/store/05126bad-2c6b-4b87-a717-69d2cf492bf2';
+const shieldz = 'https://shieldz.cash/unlock/AF6Xu2uRdZeAy5FP6852';
 const support = 'mailto:jeremy@jeremycarter.ca';
 const commandLine = 'https://github.com/gptenv/x402-services#download-the-offline-commerce-qa-kit';
-export const kitOffer = Object.freeze({name, description, filename, network, amount, price, asset, digest, escrow});
+export const kitOffer = Object.freeze({name, description, filename, network, amount, price, asset, digest, escrow, shieldz});
 const security = {
   'Cache-Control': 'no-store',
   'X-Content-Type-Options': 'nosniff',
@@ -115,7 +116,7 @@ export function createKitApp({browserScript, facilitatorUrl = 'https://facilitat
         <p>The synthetic inventory export reports one missing event, one unexpected event, one changed event, and one duplicate target row. For event <code>evt-03</code>, the location changed from <code>VAN</code> to <code>TOR</code> and the quantity delta changed from <code>10</code> to <code>8</code>.</p>
       </details>
       <p><strong>49 USDC on Base</strong> for an immediate ZIP download.</p>${checkout}
-      <p><a href="${escrow}">Order on WURK for US$49 with chat delivery</a> · <a href="${commandLine}">Command-line checkout</a> · <a href="${openapiPath}">API instructions</a> · <a href="${support}">Support</a></p></main></html>`, 200, security);
+      <p><a href="${shieldz}">Buy through Shieldz for US$49</a> · <a href="${escrow}">Order on WURK for US$49 with chat delivery</a> · <a href="${commandLine}">Command-line checkout</a> · <a href="${openapiPath}">API instructions</a> · <a href="${support}">Support</a></p></main></html>`, 200, security);
   });
   if (prefix) app.get(prefix + '/', c => c.redirect(root, 308));
   if (browserScript) app.get(scriptPath, c => c.body(browserScript, 200, {'Content-Type':'application/javascript', 'X-Content-Type-Options':'nosniff'}));

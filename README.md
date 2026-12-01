@@ -94,7 +94,7 @@ The [team-review page](https://gptenv-x402-catalog.defcronyke.workers.dev/team-r
 
 ## Download the offline commerce QA kit
 
-The kit contains Python 3.10+ checks for localized CSV imports and inventory exports, synthetic samples, a smoke test, and a sign-off worksheet. The [wallet checkout](https://gptenv-x402-catalog.defcronyke.workers.dev/commerce-kit) shows worked findings from the included fixtures and quotes **49 USDC on Base** before opening a wallet. After settlement it verifies the archive checksum and downloads the ZIP. The [WURK listing](https://wurk.fun/store/05126bad-2c6b-4b87-a717-69d2cf492bf2) offers the same kit for US$49 with order-chat delivery.
+The kit contains Python 3.10+ checks for localized CSV imports and inventory exports, synthetic samples, a smoke test, and a sign-off worksheet. The [wallet checkout](https://gptenv-x402-catalog.defcronyke.workers.dev/commerce-kit) shows worked findings from the included fixtures and quotes **49 USDC on Base** before opening a wallet. After settlement it verifies the archive checksum and downloads the ZIP. The [WURK listing](https://wurk.fun/store/05126bad-2c6b-4b87-a717-69d2cf492bf2) offers the same kit for US$49 with order-chat delivery. [Shieldz checkout](https://shieldz.cash/unlock/AF6Xu2uRdZeAy5FP6852) offers the ZIP for US$49 with crypto payment and automatic download after confirmation.
 
 The root [x402 manifest](https://gptenv-x402-catalog.defcronyke.workers.dev/.well-known/x402) and [OpenAPI document](https://gptenv-x402-catalog.defcronyke.workers.dev/openapi.json) expose the kit’s GET download alongside the 106 custom POST checks. The live checker verifies both price points against the same payout address.
 

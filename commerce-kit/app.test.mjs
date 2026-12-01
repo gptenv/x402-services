@@ -39,7 +39,9 @@ test('kit quotes 49 USDC and delivers bytes only after settlement', async t => {
   const page = await app.fetch(new Request('https://kit.test/commerce-kit',{
     headers:{'Sec-Fetch-Mode':'navigate'},
   }),env);
-  assert.match(await page.text(), /Command-line checkout/);
+  const checkoutPage = await page.text();
+  assert.match(checkoutPage, /Command-line checkout/);
+  assert.match(checkoutPage, /https:\/\/shieldz\.cash\/unlock\/AF6Xu2uRdZeAy5FP6852">Buy through Shieldz for US\$49/);
   const operations = await app.fetch(new Request(endpoint, {
     headers:{'X-Gptenv-Checkout':'browser','User-Agent':'gptenv-x402-Operations/1.0'},
   }),env);
