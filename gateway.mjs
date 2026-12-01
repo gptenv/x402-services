@@ -27,6 +27,26 @@ const paidDeliveryReceipts = new Map([
   ['delimited-record-shape', 'rcpt_d112fe6dd6b54f1b99b2'],
 ]);
 const paidDeliveryOrigin = 'https://gptenv-x402-catalog.defcronyke.workers.dev';
+const payapiVerifiedListings = new Map([
+  ['archive-custody-replay', 'archive-custody-replay'],
+  ['caption-timeline-qa', 'caption-timeline-qa'],
+  ['ci-critical-path-budget', 'ci-critical-path-budget'],
+  ['delimited-record-shape', 'delimited-record-shape-csv-and-tsv-preflight'],
+  ['invoice-three-way-match', 'invoice-three-way-match'],
+  ['warehouse-bin-move-audit', 'warehouse-bin-move-audit'],
+]);
+
+function payapiListingURL(c, service) {
+  const listing = payapiVerifiedListings.get(service.slug);
+  if (!listing || new URL(c.req.url).origin !== paidDeliveryOrigin) return;
+  return 'https://payapi.market/api/' + listing;
+}
+
+function payapiListingLink(url) {
+  return url ? '<p>PayAPI Market completed a paid verification call on this route. <a href="'
+    + escapeHTML(url) + '">View the listing and Base receipt</a>.</p>' : '';
+}
+
 
 function paidDeliveryURL(c, service, paths) {
   const id = paidDeliveryReceipts.get(service.slug);
@@ -257,6 +277,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
   } : {};
   const descriptor = (c, { service, paths, review }) => {
     const receipt = paidDeliveryURL(c, service, paths);
+    const payapiListing = payapiListingURL(c, service);
     return {
       url: absolute(c, paths.paid),
       method: 'POST',
@@ -268,6 +289,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       ...checkoutLinks(c, paths),
       ...(review && { team_review: describeReview(review) }),
       ...(receipt && { http_paid_verification_url:receipt }),
+      ...(payapiListing && { payapi_listing_url:payapiListing }),
       repository: 'https://github.com/gptenv/' + service.slug,
       probe_body: service.example,
       accepts: address(c) ? [{ scheme:'exact', network:base, asset:usdc, amount:'40000',
@@ -547,6 +569,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       + '<p><a href="' + paths.example + '">Download example JSON</a> · <a href="' + paths.spec
       + '">OpenAPI</a> · <a href="https://github.com/gptenv/' + service.slug + '">Source and usage</a></p>'
       + paidDeliveryLink(paidDeliveryURL(c, service, paths))
+      + payapiListingLink(payapiListingURL(c, service))
       + teamPilotLinks + workflowLink + offlineKitLink
       + '<p>POST a JSON request to <code>' + paths.paid + '</code> with an x402 V2 client.</p>'
       + '<h2>Worked example</h2><h3>Request</h3><pre>'
@@ -562,8 +585,8 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
         if (mode === 'navigate' && !/prefetch/i.test(purpose)) {
           logCheckout(c, 'browser_page');
         }
-        return checkout(c,service,paths,payTo,teamPilotLinks + workflowLink + offlineKitLink,
-          paidDeliveryURL(c, service, paths),scriptURL);
+        return checkout(c,service,paths,payTo,teamPilotLinks + workflowLink + offlineKitLink
+          + payapiListingLink(payapiListingURL(c, service)), paidDeliveryURL(c, service, paths),scriptURL);
       });
     }
     app.get(paths.root + '/.well-known/x402', c => c.json({ x402Version:2,

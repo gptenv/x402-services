@@ -66,6 +66,10 @@ test('MCP clients can discover services and inspect the canonical example withou
     assert.equal(receipt.searchParams.get('url'), service.endpoint);
     const discovery = await (await app.request(origin + '/.well-known/x402', {}, env)).json();
     const resource = discovery.resources.find(item => item.url === service.endpoint);
+    const payapiListing = 'https://payapi.market/api/invoice-three-way-match';
+    assert.equal(service.payapi_listing_url, payapiListing);
+    assert.equal(resource.payapi_listing_url, payapiListing);
+    assert.equal(discovery.resources.find(item => item.url.includes('/animation-exposure-sheet/')).payapi_listing_url, undefined);
     assert.equal(resource.example_checkout_url, service.example_checkout_url);
     assert.equal(resource.http_paid_verification_url, receipt.href);
     assert.equal(discovery.resources.find(item => item.url.includes('/animation-exposure-sheet/')).http_paid_verification_url, undefined);
@@ -101,6 +105,7 @@ test('MCP clients can discover services and inspect the canonical example withou
       assert.ok(html.includes(pilotLink));
       assert.ok(html.includes(reportLink));
       assert.ok(html.includes(escrowLink));
+      assert.ok(html.includes(payapiListing));
       assert.ok(html.includes(receipt.href.replaceAll('&', '&amp;')));
       const request = html.search(/<h2>Worked example|id="comparison-request"/);
       assert.ok(request > html.indexOf(pilotLink));
