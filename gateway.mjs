@@ -305,6 +305,8 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
   const invoiceReview = reviewsByService.get('invoice-three-way-match');
   const invoiceReviewPath = '/invoice-three-way-match/team-review';
   const invoiceReportPath = invoiceReviewPath + '/example';
+  const mcpReview = teamReviews.find(review => review.slug === 'mcp-release-review');
+  const mcpReviewPath = mcpReview && new URL(mcpReview.details).pathname;
   const invoicePilotLinks = invoiceReview && entries.some(({service}) => service.slug === invoiceReview.catalogSlug)
     ? '<p><a href="' + invoiceReportPath + '">View a sample exceptions report</a> · '
       + '<a href="' + escapeHTML(invoiceReview.details) + '">Book the C$1,000 invoice reconciliation pilot</a> · '
@@ -331,6 +333,20 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
         return c.redirect(review.escrow);
       });
     }
+  }
+  if (mcpReview) {
+    const subject = encodeURIComponent('MCP server release review');
+    const brief = encodeURIComponent('Release date:\nHosted or desktop server:\nTarget clients or protocol profiles:\nRead-only workflows to check:\n');
+    app.get(mcpReviewPath, logVisit('team_review', mcpReview.slug), c => landing(c, mcpReview.title,
+      '<p><a href="/team-reviews">Browse team reviews</a></p>'
+      + '<p><strong>C$1,000 fixed direct fee.</strong> ' + escapeHTML(mcpReview.scope) + '</p>'
+      + '<p>Get a report with the tested client and protocol versions, exact reproduction steps, expected and observed results, and one retest. Delivery is within two business days of scope, access, and payment terms being agreed.</p>'
+      + '<p>Send a public project link and the clients you need to support. Use synthetic test data. Arrange any authorized private test access separately.</p>'
+      + '<p><a href="https://github.com/defcron/release-data-qa-mcp#try-the-buyer-example">See a reproducible MCP example</a></p>'
+      + '<p><a href="mailto:jeremy@jeremycarter.ca?subject=' + subject + '&amp;body=' + brief + '">Email Jeremy to book</a> · '
+      + '<a href="' + escapeHTML(escrowPath(mcpReview)) + '">View WURK escrow checkout</a></p>'
+      + '<p>For one hosted workflow that includes invalid input and an upstream failure case, <a href="'
+      + escapeHTML(mcpReview.agentLancer) + '">request an AgentLancer quote</a>.</p>'));
   }
   if (invoiceReview) {
     const invoice = entries.find(entry => entry.service.slug === invoiceReview.catalogSlug);
@@ -462,6 +478,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
   });
   app.get('/robots.txt', c => c.text('Sitemap: ' + absolute(c,'/sitemap.txt') + '\n'));
   app.get('/sitemap.txt', c => c.text(['/',...(reviewLinks ? ['/team-reviews'] : []),
+    ...(mcpReviewPath ? [mcpReviewPath] : []),
     ...(invoiceReview ? [invoiceReviewPath,invoiceReportPath] : []),...(commerceKitPath ? [commerceKitPath] : []),
     ...entries.map(entry=>entry.paths.root)].map(path=>absolute(c,path)).join('\n')+'\n'));
   app.get('/:proof{[a-f0-9]+\\.txt}', c => {

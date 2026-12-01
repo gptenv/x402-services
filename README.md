@@ -43,7 +43,7 @@ Search the storefront by task, service name, or category. Open a result to see i
 
 Connect an MCP client over Streamable HTTP to `https://gptenv-x402-catalog.defcronyke.workers.dev/mcp`. Use `find_services` to search by task, then `get_service` with a returned slug to read a worked example, request schema, and purchase links. Both tools are free and read-only.
 
-Call `list_team_reviews` for six fixed-scope offers, their C$1,000 direct prices, and links to the current USDC escrow quotes. Discovery is free. The booking pages explain the scope, delivery, and payment terms.
+Call `list_team_reviews` for fixed-scope offers, their C$1,000 direct prices, and links to the current USDC escrow quotes. Discovery is free. The booking pages explain the scope, delivery, and payment terms.
 
 The [storefront](https://gptenv-x402-catalog.defcronyke.workers.dev/) has a one-click VS Code install link. For the Codex CLI, run:
 
@@ -98,9 +98,9 @@ For real input, replace the fixture with redacted JSON that matches the route's 
 
 ## Book a team review
 
-The [team-review page](https://gptenv-x402-catalog.defcronyke.workers.dev/team-reviews) links six C$1,000 direct offers and their WURK escrow listings. The x402 manifest and MCP service details link to the WURK escrow listing when there is a related team review. Check WURK for its current USDC quote. The invoice reconciliation pilot covers one redacted batch and includes a reusable column mapping, a row-level exceptions report, and one rerun. [Direct booking](https://gptenv-x402-catalog.defcronyke.workers.dev/invoice-three-way-match/team-review) · [Sample report](https://gptenv-x402-catalog.defcronyke.workers.dev/invoice-three-way-match/team-review/example) · [WURK escrow](https://wurk.fun/store/358b55d0-f9ea-4bf3-b771-d9cbe928c481)
+The [team-review page](https://gptenv-x402-catalog.defcronyke.workers.dev/team-reviews) links seven C$1,000 direct offers and their WURK escrow listings. The x402 manifest and MCP service details link to the WURK escrow listing when there is a related team review. Check WURK for its current USDC quote. The invoice reconciliation pilot covers one redacted batch and includes a reusable column mapping, a row-level exceptions report, and one rerun. [Direct booking](https://gptenv-x402-catalog.defcronyke.workers.dev/invoice-three-way-match/team-review) · [Sample report](https://gptenv-x402-catalog.defcronyke.workers.dev/invoice-three-way-match/team-review/example) · [WURK escrow](https://wurk.fun/store/358b55d0-f9ea-4bf3-b771-d9cbe928c481)
 
-For an MCP server release, the [WURK review](https://wurk.fun/store/8a53e254-199f-482a-852e-6859adc88f5c) displays US$800 for up to two client or protocol profiles and three read-only tool checks. The [AgentLancer pilot](https://agentlancer.io/services/413) starts at US$1,000 equivalent for one hosted workflow and includes invalid input and an agreed upstream failure case. Both include a report and one retest. Use the marketplace to confirm scope and settlement terms.
+The [MCP server release review](https://gptenv-x402-catalog.defcronyke.workers.dev/mcp-release-review) covers up to two client or protocol profiles and three read-only tool checks. The [WURK listing](https://wurk.fun/store/8a53e254-199f-482a-852e-6859adc88f5c) displays US$800. The [AgentLancer pilot](https://agentlancer.io/services/413) starts at US$1,000 equivalent for one hosted workflow and includes invalid input and an agreed upstream failure case. Both include a report and one retest. Use the marketplace to confirm scope and settlement terms.
 
 The team-review page and invoice pilot page record browser redirects to escrow in Workers Logs. Filter `event=gptenv_x402_storefront` and `stage=team_review_escrow`, then group by `service`. The event stores a fixed referrer label without the referrer URL or query string. Check WURK orders for payment.
 

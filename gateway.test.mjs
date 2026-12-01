@@ -36,6 +36,22 @@ test('team review escrow links redirect to fixed listings and count browser hand
   assert.deepEqual(records, [{event:'gptenv_x402_storefront', stage:'team_review_escrow', source:'the402', service:slug}]);
 });
 
+test('the existing MCP release review has a public booking page and escrow route', async () => {
+  const app = createApp(services, { teamReviews });
+  const review = teamReviews.find(offer => offer.slug === 'mcp-release-review');
+  assert.equal(review.escrow, 'https://wurk.fun/store/8a53e254-199f-482a-852e-6859adc88f5c');
+  const path = new URL(review.details).pathname;
+  const page = await app.request(origin + path, {}, env);
+  assert.equal(page.status, 200);
+  const html = await page.text();
+  assert.match(html, /C\$1,000/);
+  assert.match(html, /mailto:jeremy@jeremycarter\.ca/);
+  assert.match(html, /href="\/team-reviews\/mcp-release-review\/escrow"/);
+  assert.match(html, /https:\/\/agentlancer\.io\/services\/413/);
+  const sitemap = await (await app.request(origin + '/sitemap.txt', {}, env)).text();
+  assert(sitemap.includes(origin + path + '\n'));
+});
+
 test('storefront records bounded referral labels and excludes operations probes', async t => {
   const app = createApp([services[0]], {browserCheckoutScript:'/* bundled checkout */'});
   const records = [];

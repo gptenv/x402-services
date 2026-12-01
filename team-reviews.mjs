@@ -46,6 +46,14 @@ const remoteReviews = offers.map(({ slug, title, scope, catalogSlug, listing }) 
 export const teamReviews = [
   ...remoteReviews,
   {
+    slug: 'mcp-release-review',
+    title: 'MCP server release review',
+    scope: 'Check tool discovery, schemas, and up to three read-only tools across two agreed client or protocol profiles.',
+    details: 'https://gptenv-x402-catalog.defcronyke.workers.dev/mcp-release-review',
+    escrow: 'https://wurk.fun/store/8a53e254-199f-482a-852e-6859adc88f5c',
+    agentLancer: 'https://agentlancer.io/services/413',
+  },
+  {
     slug: 'invoice-three-way-match',
     title: 'Invoice reconciliation pilot',
     scope: 'Reconcile one redacted invoice batch against purchase order and receipt exports.',
