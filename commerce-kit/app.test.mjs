@@ -49,6 +49,20 @@ test('kit quotes 49 USDC and delivers bytes only after settlement', async t => {
   assert.deepEqual(sample.locale.expected_for_both.errors, []);
   assert.equal(sample.inventory.expected.changed[0].event_id, 'evt-03');
   assert.equal(sample.inventory.expected.target_duplicates.length, 1);
+  for (const [file,csv] of [
+    ['locale-en-us.csv', sample.locale.inputs['en-US']],
+    ['locale-de-de.csv', sample.locale.inputs['de-DE']],
+    ['inventory-source.csv', sample.inventory.source_csv],
+    ['inventory-target.csv', sample.inventory.target_csv],
+  ]) {
+    const path = '/commerce-kit/example/' + file;
+    assert(checkoutPage.includes(`href="${path}"`));
+    const response = await app.fetch(new Request('https://kit.test' + path), {});
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('Content-Type'), 'text/csv; charset=utf-8');
+    assert.equal(response.headers.get('Content-Disposition'), `attachment; filename="${file}"`);
+    assert.equal(await response.text(), csv);
+  }
   assert.match(checkoutPage, /Command-line checkout/);
   assert.match(checkoutPage, /id="verify-download"/);
   assert.equal(checkoutPage.match(/Expected SHA-256<\/p><code[^>]*>([a-f0-9]{64})<\/code>/)?.[1], archiveDigest);

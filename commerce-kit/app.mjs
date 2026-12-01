@@ -19,6 +19,12 @@ const escrow = 'https://wurk.fun/store/05126bad-2c6b-4b87-a717-69d2cf492bf2';
 const shieldz = 'https://shieldz.cash/unlock/AF6Xu2uRdZeAy5FP6852';
 const support = 'mailto:jeremy@jeremycarter.ca';
 const commandLine = 'https://github.com/gptenv/x402-services#download-the-offline-commerce-qa-kit';
+const sampleFiles = [
+  ['locale-en-us.csv', 'US locale', workedExample.locale.inputs['en-US']],
+  ['locale-de-de.csv', 'German locale', workedExample.locale.inputs['de-DE']],
+  ['inventory-source.csv', 'Source inventory', workedExample.inventory.source_csv],
+  ['inventory-target.csv', 'Target inventory', workedExample.inventory.target_csv],
+];
 export const kitOffer = Object.freeze({name, description, filename, network, amount, price, asset, digest, escrow, shieldz});
 const security = {
   'Cache-Control': 'no-store',
@@ -116,6 +122,8 @@ export function createKitApp({browserScript, facilitatorUrl = 'https://facilitat
       <p><a href="${examplePath}">View the free sample CSV inputs and JSON results</a></p>
       <details id="sample-reports">
         <summary>See what the checks report</summary>
+        <p>Download the synthetic CSV inputs</p>
+        <ul>${sampleFiles.map(([file,label]) => `<li><a href="${examplePath}/${file}">${label} CSV</a></li>`).join('')}</ul>
         <p>Both synthetic locale files normalize item <code>001</code> to the same date <code>2026-03-04</code> and unit price <code>1250.50</code>, with no validation errors.</p>
         <p>The synthetic inventory export reports one missing event, one unexpected event, one changed event, and one duplicate target row. For event <code>evt-03</code>, the location changed from <code>VAN</code> to <code>TOR</code> and the quantity delta changed from <code>10</code> to <code>8</code>.</p>
       </details>
@@ -131,6 +139,13 @@ export function createKitApp({browserScript, facilitatorUrl = 'https://facilitat
   if (prefix) app.get(prefix + '/', c => c.redirect(root, 308));
   if (browserScript) app.get(scriptPath, c => c.body(browserScript, 200, {'Content-Type':'application/javascript', 'X-Content-Type-Options':'nosniff'}));
   app.get(examplePath, c => c.json(workedExample, 200, security));
+  for (const [file,,csv] of sampleFiles) {
+    app.get(examplePath + '/' + file, c => c.body(csv, 200, {
+      ...security,
+      'Content-Type':'text/csv; charset=utf-8',
+      'Content-Disposition':`attachment; filename="${file}"`,
+    }));
+  }
   app.get(prefix + '/health', async c => {
     const ready = Boolean(payAddress(c.env) && await getArchive(c.env));
     return c.json({ready}, ready ? 200 : 503, security);
