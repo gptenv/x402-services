@@ -104,7 +104,7 @@ function landing(c, title, content, headers = {}, status = 200) {
     + escapeHTML(title) + '</h1>' + content + '</main></html>', status, headers);
 }
 
-function checkout(c, service, paths, payTo) {
+function checkout(c, service, paths, payTo, teamPilotLinks) {
   const endpoint = new URL(paths.paid, c.req.url).href;
   const example = new URL(paths.example, c.req.url).href;
   const sample = c.req.query('sample') === '1'
@@ -113,6 +113,7 @@ function checkout(c, service, paths, payTo) {
   return landing(c, service.name, `
     <p><a href="${paths.root}">Service details</a> · <a href="${paths.spec}">Request schema</a></p>
     <p><strong>0.04 USDC on Base</strong> for one request. Recipient <code>${payTo}</code>.</p>
+    ${teamPilotLinks}
     <section id="buy-comparison" data-endpoint="${escapeHTML(endpoint)}" data-example="${escapeHTML(example)}"
       data-recipient="${payTo}" data-price="0.04" data-amount="40000">
       ${service.slug === 'invoice-three-way-match' ? `
@@ -256,6 +257,10 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
   const invoiceReview = reviewsByService.get('invoice-three-way-match');
   const invoiceReviewPath = '/invoice-three-way-match/team-review';
   const invoiceReportPath = invoiceReviewPath + '/example';
+  const invoicePilotLinks = invoiceReview && entries.some(({service}) => service.slug === invoiceReview.catalogSlug)
+    ? '<p><a href="' + invoiceReportPath + '">View a sample exceptions report</a> · '
+      + '<a href="' + escapeHTML(invoiceReview.details) + '">Book the C$1,000 invoice reconciliation pilot</a></p>'
+    : '';
   const logVisit = (stage, service) => async (c, next) => {
     logStorefront(c, 'gptenv_x402_storefront', stage, service);
     await next();
@@ -417,6 +422,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
 
   for (const entry of entries) {
     const { service, paths, result, review } = entry;
+    const teamPilotLinks = service.slug === 'invoice-three-way-match' ? invoicePilotLinks : '';
     function logCheckout(c, stage) {
       logStorefront(c, 'gptenv_x402_browser_checkout', stage, service.slug);
     }
@@ -438,11 +444,12 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
           + '/buy#invoice-import">Prepare from spreadsheet rows</a>' : '') + '</p>' : '')
       + (receipt ? '<p>Lumière PayCheck verified paid delivery on Base. <a href="https://lumierepaycheck.org/v1/test-receipts?id='
         + receipt + '&amp;url=' + encodeURIComponent(absolute(c, paths.paid)) + '">View the signed test receipt</a>.</p>' : '')
+      + teamPilotLinks
       + '<p>POST a JSON request to <code>' + paths.paid + '</code> with an x402 V2 client.</p>'
       + '<h2>Worked example</h2><h3>Request</h3><pre>'
       + escapeHTML(JSON.stringify(service.example, null, 2)) + '</pre><h3>Result</h3><pre>'
       + escapeHTML(JSON.stringify(result, null, 2)) + '</pre>'
-      + (review ? '<section><h2>Related team review</h2><p>' + escapeHTML(review.scope)
+      + (review && !teamPilotLinks ? '<section><h2>Related team review</h2><p>' + escapeHTML(review.scope)
         + '</p><p><a href="' + escapeHTML(review.details) + '">' + escapeHTML(review.title)
         + '</a> · C$1,000</p></section>' : '') + sponsorLinks));
     app.get(paths.example, logVisit('example', service.slug), c => c.json({ request:service.example, result }));
@@ -451,7 +458,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
         const payTo = address(c);
         if (!payTo) return c.text('Payment configuration unavailable.',503);
         logCheckout(c, 'page');
-        return checkout(c,service,paths,payTo);
+        return checkout(c,service,paths,payTo,teamPilotLinks);
       });
     }
     app.get(paths.root + '/.well-known/x402', c => c.json({ x402Version:2,

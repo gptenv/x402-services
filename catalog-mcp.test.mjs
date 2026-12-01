@@ -56,6 +56,18 @@ test('MCP clients can discover services and inspect the canonical example withou
     assert.match(report, /Reconciliation findings by invoice line/);
     assert.match(report, /<td>10<\/td><td>Billed before receipt, Unit price differs/);
     assert.match(report, /Missing order line, Billed before receipt/);
+    const pilotLink = 'href="' + service.team_review.url + '"';
+    const reportLink = 'href="' + sampleReport + '"';
+    for (const path of ['/invoice-three-way-match', '/invoice-three-way-match/buy?sample=1']) {
+      const page = await app.request(origin + path, {}, env);
+      assert.equal(page.status, 200);
+      const html = await page.text();
+      assert.ok(html.includes(pilotLink));
+      assert.ok(html.includes(reportLink));
+      const request = html.search(/<h2>Worked example|id="comparison-request"/);
+      assert.ok(request > html.indexOf(pilotLink));
+      assert.ok(request > html.indexOf(reportLink));
+    }
 
     for (const review of teamReviews.filter(entry => entry.catalogSlug)) {
       const match = await client.callTool({ name: 'get_service', arguments: { slug: review.catalogSlug } });
