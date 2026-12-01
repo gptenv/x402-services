@@ -13,7 +13,10 @@ test('hosted checkout binds the exact example, price and paid route', async () =
   const path = '/' + service.slug;
   const app = createApp([service], {browserCheckoutScript:'/* bundled checkout */'});
   const landing = await app.request(origin + path, {}, env);
-  assert.match(await landing.text(), /Pay with a browser wallet/);
+  const page = await landing.text();
+  assert.match(page, /Pay with a browser wallet/);
+  assert.match(page, /<h3>Request<\/h3><pre>/);
+  assert(page.includes('href="' + path + '/buy?sample=1"'));
   const checkout = await app.request(origin + path + '/buy', {}, env);
   assert.equal(checkout.status, 200);
   assert.equal(checkout.headers.get('Cache-Control'), 'no-store');
@@ -22,6 +25,14 @@ test('hosted checkout binds the exact example, price and paid route', async () =
   assert(html.includes('data-endpoint="' + origin + path + '/v1/check"'));
   assert(html.includes('data-example="' + origin + path + '/example"'));
   assert(html.includes('data-amount="40000"'));
+  assert.match(html, /><\/textarea>/);
+  const sample = await app.request(origin + path + '/buy?sample=1', {}, env);
+  assert.equal(sample.status, 200);
+  const sampleHTML = await sample.text();
+  assert.match(sampleHTML, /&#39;|&quot;/);
+  assert.match(sampleHTML, /The free example is loaded/);
+  assert.match(sampleHTML, /id="check-quote" type="button" disabled/);
+  assert.match(sampleHTML, /id="pay-for-comparison" type="button" disabled/);
   assert.equal((await app.request(origin + path + '/buy')).status, 503);
   const example = await (await app.request(origin + path + '/.well-known/x402', {}, env)).json();
   assert.equal(example.resources[0].checkout_url, origin + path + '/buy');

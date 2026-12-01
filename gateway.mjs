@@ -31,6 +31,9 @@ function landing(c, title, content, headers = {}, status = 200) {
 function checkout(c, service, paths, payTo) {
   const endpoint = new URL(paths.paid, c.req.url).href;
   const example = new URL(paths.example, c.req.url).href;
+  const sample = c.req.query('sample') === '1'
+    ? escapeHTML(JSON.stringify(service.example, null, 2))
+    : '';
   return landing(c, service.name, `
     <p><a href="${paths.root}">Service details</a> · <a href="${paths.spec}">Request schema</a></p>
     <p><strong>0.04 USDC on Base</strong> for one request. Recipient <code>${payTo}</code>.</p>
@@ -38,11 +41,13 @@ function checkout(c, service, paths, payTo) {
       data-recipient="${payTo}" data-price="0.04" data-amount="40000">
       <label for="comparison-request">Request JSON</label><br>
       <textarea id="comparison-request" rows="12" cols="68" autocomplete="off" spellcheck="false"
-        style="width:100%;box-sizing:border-box;font:1rem monospace"></textarea>
-      <p style="display:flex;flex-wrap:wrap;gap:.45rem"><button id="fill-sample" type="button">Load free example</button>
-      <button id="check-quote" type="button">Check price</button>
+        style="width:100%;box-sizing:border-box;font:1rem monospace">${sample}</textarea>
+      <p style="display:flex;flex-wrap:wrap;gap:.45rem"><button id="fill-sample" type="button" disabled>Load free example</button>
+      <button id="check-quote" type="button" disabled>Check price</button>
       <button id="pay-for-comparison" type="button" disabled>Pay 0.04 USDC</button></p>
-      <p id="buyer-status" role="status">Wallet access starts when you choose Pay.</p>
+      <p id="buyer-status" role="status">${sample
+        ? 'The free example is loaded. Edit the request or check the price.'
+        : 'Wallet access starts when you choose Pay.'}</p>
       <a id="settlement-link" hidden>View Base settlement</a>
       <pre id="comparison-output" hidden></pre>
     </section><style>button{min-height:44px;padding:.4rem .7rem;font:inherit}</style>
@@ -238,10 +243,13 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     app.use(paths.paid, bodyLimit({ maxSize:131072 }));
     app.get(paths.root, c => landing(c, service.name,
       '<p>' + escapeHTML(service.description) + '</p><p>Custom requests cost 0.04 USDC on Base.</p>'
-      + '<p><a href="' + paths.example + '">Worked example</a> · <a href="' + paths.spec
+      + '<p><a href="' + paths.example + '">Download example JSON</a> · <a href="' + paths.spec
       + '">OpenAPI</a> · <a href="https://github.com/gptenv/' + service.slug + '">Source and usage</a></p>'
-      + (browserCheckoutScript ? '<p><a href="' + paths.root + '/buy">Pay with a browser wallet</a></p>' : '')
-      + '<p>POST a JSON request to <code>' + paths.paid + '</code> with an x402 V2 client.</p><h2>Example result</h2><pre>'
+      + (browserCheckoutScript ? '<p><a href="' + paths.root + '/buy">Pay with a browser wallet</a> · <a href="'
+        + paths.root + '/buy?sample=1">Open example in checkout</a></p>' : '')
+      + '<p>POST a JSON request to <code>' + paths.paid + '</code> with an x402 V2 client.</p>'
+      + '<h2>Worked example</h2><h3>Request</h3><pre>'
+      + escapeHTML(JSON.stringify(service.example, null, 2)) + '</pre><h3>Result</h3><pre>'
       + escapeHTML(JSON.stringify(result, null, 2)) + '</pre>' + sponsorLinks));
     app.get(paths.example, c => c.json({ request:service.example, result }));
     if (browserCheckoutScript) {
