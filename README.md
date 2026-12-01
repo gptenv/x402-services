@@ -4,6 +4,13 @@
 
 [Live storefront](https://gptenv-x402-catalog.defcronyke.workers.dev/) · [Service and repository index](CATALOG.md) · [OpenAPI](https://gptenv-x402-catalog.defcronyke.workers.dev/openapi.json) · [x402 catalog](https://gptenv-x402-catalog.defcronyke.workers.dev/.well-known/x402)
 
+## Marketplace discovery
+
+- [x402scan](https://www.x402scan.com/server/70ac3508-8be5-4da6-8f53-ddba1cfc1233) and [Agent402](https://agent402.tools/api/index?seller=https%3A%2F%2Fgptenv-x402-catalog.defcronyke.workers.dev) expose all 106 paid URLs.
+- [Wever Agent Directory](https://weverlabs.com/directory/) lists the storefront as one catalog of services.
+- [x402mpp.sh](https://x402mpp.sh/api/) accepted all 106 exact URLs into its crawl queue. [Lumière PayCheck](https://lumierepaycheck.org/sellers/add) queued 53 URLs and read all 106 seller test requests. Its queue was busy for the remaining 53. [the402](https://the402.dev/submit) published six URLs before rate limiting subsequent submissions.
+- Participating search engines received the sitemap URLs through IndexNow. Check indexing separately.
+
 ## Buy a comparison
 
 Each custom POST costs **0.04 USDC on Base** using x402 V2 exact payments. Start with the free example on the service’s page. Its request can be sent unsigned to preview the payment terms. To buy a result, use a funded x402 V2 client. Verify the price, chain, and recipient before approving payment. Retain the settlement receipt before retrying a request with an uncertain outcome. The free examples use synthetic data.
