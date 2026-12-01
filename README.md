@@ -9,6 +9,7 @@
 - [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.gptenv%2Fx402-services/versions/1.0.0) and [MCP Server Spot](https://www.mcpserverspot.com/servers/gptenv-x402-service-catalog) list the free MCP search endpoint. [MCP Servers](https://mcpservers.org/submit) accepted the catalog into its review queue.
 - [x402scan](https://www.x402scan.com/server/70ac3508-8be5-4da6-8f53-ddba1cfc1233) and [Agent402](https://agent402.tools/api/index?seller=https%3A%2F%2Fgptenv-x402-catalog.defcronyke.workers.dev) expose all 106 paid URLs.
 - [Wever Agent Directory](https://weverlabs.com/directory/) lists the storefront and its free MCP search endpoint.
+- [PayAPI Market](https://payapi.market/how-we-verify) accepted five services for paid verification review. [Settled](https://settled.tools/for-agents) queued the same five exact routes. The services are Invoice Three-Way Match, Archive Custody Replay, Caption Timeline QA, CI Critical Path Budget and Warehouse Bin Move Audit.
 - [x402mpp.sh](https://x402mpp.sh/api/) accepted all 106 exact URLs into its crawl queue. [Lumière PayCheck](https://lumierepaycheck.org/sellers/add) queued 53 URLs and read all 106 seller test requests. Its queue was busy for the remaining 53. [the402](https://the402.dev/submit) published six URLs before rate limiting subsequent submissions.
 - Participating search engines received the sitemap URLs through IndexNow. Check indexing separately.
 
