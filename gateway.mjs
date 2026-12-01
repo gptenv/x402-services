@@ -15,6 +15,11 @@ const usdc = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
 const outputSchema = { type:'object' };
 const checkoutHeader = 'X-Gptenv-Checkout';
 const invalidRequest = 'Request does not match the OpenAPI input schema.';
+const paycheckDeclarationBudget = 48_000;
+const paycheckTestPriority = [
+  'invoice-three-way-match', 'archive-custody-replay', 'caption-timeline-qa',
+  'ci-critical-path-budget', 'warehouse-bin-move-audit', 'delimited-record-shape',
+];
 const sponsorLinks = '<p>Support catalog maintenance through GitHub Sponsors. '
   + '<a href="https://github.com/sponsors/gptenv">Sponsor gptenv</a> · '
   + '<a href="https://github.com/sponsors/defcron">Sponsor Jeremy Carter</a></p>';
@@ -50,6 +55,43 @@ function logStorefront(c, event, stage, service) {
       : referralSources.get(from.hostname.replace(/^www\./, '')) ?? 'other';
   }
   console.info({event,stage,source,...(service && {service})});
+}
+
+function* knownAnswers(value, path = '$') {
+  if (['string', 'number', 'boolean'].includes(typeof value)) {
+    yield {path, equals:value};
+  } else if (Array.isArray(value)) {
+    for (const [index, entry] of value.entries()) {
+      yield* knownAnswers(entry, path + '[' + index + ']');
+    }
+  } else if (value && typeof value === 'object') {
+    for (const [key, entry] of Object.entries(value)) {
+      if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)) yield* knownAnswers(entry, path + '.' + key);
+    }
+  }
+}
+
+function paycheckDeclaration(payTo, entries) {
+  const requests = Object.fromEntries(entries.map(({service,paths}) => [paths.paid,{
+    method:'POST',headers:{'Content-Type':'application/json'},body:service.example,
+  }]));
+  const declaration = {payTo:[payTo], requests, tests:{}};
+  const prioritized = [
+    ...paycheckTestPriority.map(slug => entries.find(entry => entry.service.slug === slug)).filter(Boolean),
+    ...entries.filter(entry => !paycheckTestPriority.includes(entry.service.slug)),
+  ];
+  const encoder = new TextEncoder();
+  let remaining = paycheckDeclarationBudget - encoder.encode(JSON.stringify(declaration)).length;
+  for (const {service,paths} of prioritized) {
+    const expect = [...knownAnswers(service.expected)].slice(0,3);
+    if (!expect.length) continue;
+    const test = [{name:'Worked example',method:'POST',body:service.example,expect}];
+    const bytes = encoder.encode(JSON.stringify({[paths.paid]:test})).length - 1;
+    if (bytes > remaining) continue;
+    declaration.tests[paths.paid] = test;
+    remaining -= bytes;
+  }
+  return declaration;
 }
 
 function landing(c, title, content, headers = {}, status = 200) {
@@ -235,12 +277,9 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
   app.get('/.well-known/x402.json', publishCatalog);
   app.get('/openapi.json', c => c.json(openAPI(c, entries, 'gptenv x402 services',
     'Independent pay-per-call tools for operations, software, research, data and media workflows.')));
-  app.get('/.well-known/paycheck.json', c => address(c) ? c.json({
-    payTo:[address(c)],
-    requests:Object.fromEntries(entries.map(({service,paths})=>[paths.paid,{
-      method:'POST',headers:{'Content-Type':'application/json'},body:service.example,
-    }])),
-  }) : c.json({error:'Payment configuration unavailable.'},503));
+  app.get('/.well-known/paycheck.json', c => address(c)
+    ? c.json(paycheckDeclaration(address(c), entries))
+    : c.json({error:'Payment configuration unavailable.'},503));
   app.get('/.well-known/agent-tools-verify.txt', c => {
     const proof = c.env?.AGENT_TOOLS_HOST_PROOF;
     return proof ? c.text(proof, 200, {'Cache-Control':'no-store'}) : c.notFound();

@@ -25,6 +25,9 @@ assert.equal(addresses.size,1);
 const recipient = [...addresses][0];
 assert.equal(catalog.resources.length,services.length);
 assert.equal(Object.keys(api.paths).length,services.length);
+assert.equal(Object.keys(declaration.requests).length,services.length);
+assert(declaration.tests['/invoice-three-way-match/v1/check']?.length === 1);
+assert(Buffer.byteLength(JSON.stringify(declaration)) <= 48_000);
 assert.deepEqual(declaration.payTo.map(value=>value.toLowerCase()),[recipient]);
 const resources = new Map(catalog.resources.map(item=>[item.url,item]));
 assert.equal(resources.size,services.length);
@@ -41,6 +44,17 @@ for (let index=0;index<services.length;index+=5) {
     const [response,example] = await request(item.example_url);
     assert.equal(response.status,200,service.slug);
     assert.deepEqual(example,{request:service.example,result:service.expected},service.slug);
+    if (declaration.tests[path]) {
+      assert.equal(declaration.tests[path].length,1,service.slug);
+      const [knownAnswer] = declaration.tests[path];
+      assert.equal(knownAnswer.method,'POST',service.slug);
+      assert.deepEqual(knownAnswer.body,example.request,service.slug);
+      assert(knownAnswer.expect.length >= 1 && knownAnswer.expect.length <= 3,service.slug);
+      for (const check of knownAnswer.expect) {
+        const keys = check.path.slice(2).replace(/\[(\d+)\]/g,'.$1').split('.');
+        assert.equal(keys.reduce((value,key)=>value?.[key],example.result),check.equals,service.slug);
+      }
+    }
     const [probe,quote] = await request(item.url,example.request);
     assert.equal(probe.status,402,service.slug);
     assert(probe.headers.has('Payment-Required'),service.slug);
