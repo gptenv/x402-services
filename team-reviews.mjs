@@ -61,6 +61,14 @@ export const teamReviews = [
     escrow: 'https://wurk.fun/store/875a92cf-3e07-4266-a8cb-b4cb0e88ae97',
   },
   {
+    slug: 'archive-replay-qa',
+    title: 'Web archive export and replay QA',
+    scope: 'Compare up to 100 records from one archive export against a known capture set and check three records in replay on an approved workspace. Get a runnable comparison, a findings report, and one retest.',
+    catalogSlug: 'archive-custody-replay',
+    details: 'https://extension-release-review.defcronyke.workers.dev/#archive-replay-qa',
+    escrow: 'https://wurk.fun/store/2ed0c9cb-261e-48c4-a0df-1864b4f5c93e',
+  },
+  {
     slug: 'invoice-three-way-match',
     title: 'Invoice reconciliation pilot',
     scope: 'Reconcile one redacted invoice batch against purchase order and receipt exports.',

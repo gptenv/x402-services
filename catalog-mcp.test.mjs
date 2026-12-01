@@ -132,7 +132,14 @@ test('MCP clients can discover services and inspect the canonical example withou
 
     const missing = await client.callTool({ name: 'get_service', arguments: { slug: 'missing' } });
     assert.equal(missing.isError, true);
-    const unrelated = await client.callTool({ name: 'get_service', arguments: { slug: 'archive-custody-replay' } });
+    const archive = await client.callTool({ name: 'get_service', arguments: { slug: 'archive-custody-replay' } });
+    const archiveReview = archive.structuredContent.team_review;
+    assert.equal(archiveReview?.url, 'https://extension-release-review.defcronyke.workers.dev/#archive-replay-qa');
+    assert.equal(archiveReview.escrow_url, 'https://wurk.fun/store/2ed0c9cb-261e-48c4-a0df-1864b4f5c93e');
+    assert.equal(archiveReview.price_cad, 1000);
+    assert.deepEqual(discovery.resources.find(item => item.url === archive.structuredContent.endpoint).team_review,
+      archiveReview);
+    const unrelated = await client.callTool({ name: 'get_service', arguments: { slug: 'animation-exposure-sheet' } });
     assert.equal(unrelated.structuredContent.team_review, undefined);
     assert.equal((await app.request(origin + '/mcp')).status, 405);
   } finally {
