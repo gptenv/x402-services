@@ -23,6 +23,8 @@ Connect an MCP client over Streamable HTTP to `https://gptenv-x402-catalog.defcr
 
 Each custom POST costs **0.04 USDC on Base** using x402 V2 exact payments. Start with the free example on the service’s page. Its request can be sent unsigned to preview the payment terms. To buy a result, use a funded x402 V2 client. Verify the price, chain, and recipient before approving payment. Retain the settlement receipt before retrying a request with an uncertain outcome. The free examples use synthetic data.
 
+Browser clients on another site can fetch the public OpenAPI, x402 catalog, and worked-example JSON, then read the payment quote and receipt headers from the paid POST.
+
 For a browser wallet, choose **Pay with a browser wallet** on the service page. Load the sample or paste a redacted request. **Check price** validates the request schema and makes an unsigned request. **Pay** asks your wallet to approve one payment and shows the Base receipt after settlement. The browser includes the provider’s Bazaar declaration with the payment payload so eligible purchases can support facilitator discovery.
 
 ### AgentCash CLI

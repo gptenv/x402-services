@@ -117,6 +117,11 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     }}])),
   });
 
+  const publicReadCors = cors({ allowMethods:['GET'], maxAge:600 });
+  for (const path of ['/.well-known/x402','/.well-known/x402.json','/openapi.json','/llms.txt']) {
+    app.use(path, publicReadCors);
+  }
+
   registerCatalogMcp?.(app, entries, descriptor);
   app.get('/health', c => c.json({ status:'ok', services:entries.length }));
   if (browserCheckoutScript) {
@@ -187,6 +192,9 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       if (!opsProbe) console.info({event:'gptenv_x402_browser_checkout',service:service.slug,stage});
     }
 
+    for (const path of [paths.example, paths.spec, paths.root+'/.well-known/x402']) {
+      app.use(path, publicReadCors);
+    }
     app.use(paths.paid, cors({ allowMethods:['POST'], allowHeaders:['Content-Type','Payment-Signature',checkoutHeader],
       exposeHeaders:['Payment-Required','Payment-Response'] }));
     app.use(paths.paid, bodyLimit({ maxSize:131072 }));

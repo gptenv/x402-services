@@ -153,3 +153,21 @@ test('browser checkout rejects a schema mismatch before asking for a payment', a
   assert.equal(discovery.status,402);
   assert.equal(facilitatorCalls,1);
 });
+
+test('cross-origin buyers can read public discovery, examples and OpenAPI', async () => {
+  const app = createApp([services[0]]);
+  const slug = services[0].slug;
+  const buyer = 'https://buyer.test';
+  for (const path of ['/.well-known/x402', '/openapi.json', '/llms.txt',
+    '/' + slug + '/example', '/' + slug + '/openapi.json', '/' + slug + '/.well-known/x402']) {
+    const response = await app.request(origin + path, {headers:{Origin:buyer}}, env);
+    assert.equal(response.status,200,path);
+    assert.equal(response.headers.get('Access-Control-Allow-Origin'),'*',path);
+  }
+  const preflight = await app.request(origin + '/' + slug + '/v1/check', {method:'OPTIONS',headers:{
+    Origin:buyer, 'Access-Control-Request-Method':'POST',
+    'Access-Control-Request-Headers':'content-type,payment-signature',
+  }}, env);
+  assert.equal(preflight.status,204);
+  assert.match(preflight.headers.get('Access-Control-Allow-Methods'), /POST/);
+});
