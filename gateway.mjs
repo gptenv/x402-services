@@ -239,7 +239,9 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       example_url: absolute(c, paths.example),
       openapi_url: absolute(c, paths.spec),
       ...(browserCheckoutScript && { checkout_url:absolute(c, paths.root+'/buy') }),
-      ...(review && { team_review:{ title:review.title, scope:review.scope, url:review.details, price_cad:1000 } }),
+      ...(review && { team_review:{
+        title:review.title, scope:review.scope, url:review.details, price_cad:1000, escrow_url:review.escrow,
+      } }),
       ...(receipt && { http_paid_verification_url:receipt }),
       repository: 'https://github.com/gptenv/' + service.slug,
       probe_body: service.example,
@@ -281,7 +283,8 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
   const invoiceReportPath = invoiceReviewPath + '/example';
   const invoicePilotLinks = invoiceReview && entries.some(({service}) => service.slug === invoiceReview.catalogSlug)
     ? '<p><a href="' + invoiceReportPath + '">View a sample exceptions report</a> · '
-      + '<a href="' + escapeHTML(invoiceReview.details) + '">Book the C$1,000 invoice reconciliation pilot</a></p>'
+      + '<a href="' + escapeHTML(invoiceReview.details) + '">Book the C$1,000 invoice reconciliation pilot</a> · '
+      + '<a href="' + escapeHTML(invoiceReview.escrow) + '">View WURK’s USDC escrow quote</a></p>'
     : '';
   const logVisit = (stage, service) => async (c, next) => {
     logStorefront(c, 'gptenv_x402_storefront', stage, service);

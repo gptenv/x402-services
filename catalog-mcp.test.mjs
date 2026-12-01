@@ -56,6 +56,9 @@ test('MCP clients can discover services and inspect the canonical example withou
     assert.deepEqual(service.example.request, expected.example);
     assert.deepEqual(service.example.result, expected.expected);
     assert.equal(service.team_review.price_cad, 1000);
+    assert.equal(service.team_review.escrow_url, 'https://wurk.fun/store/358b55d0-f9ea-4bf3-b771-d9cbe928c481');
+    assert.equal(discovery.resources.find(item => item.url === service.endpoint).team_review.escrow_url,
+      service.team_review.escrow_url);
     assert(service.team_review.url.endsWith('/invoice-three-way-match/team-review'));
     const sampleReport = new URL(service.team_review.url).pathname + '/example';
     const sample = await app.request(origin + sampleReport, {}, env);
@@ -66,12 +69,14 @@ test('MCP clients can discover services and inspect the canonical example withou
     assert.match(report, /Missing order line, Billed before receipt/);
     const pilotLink = 'href="' + service.team_review.url + '"';
     const reportLink = 'href="' + sampleReport + '"';
+    const escrowLink = 'href="' + service.team_review.escrow_url + '"';
     for (const path of ['/invoice-three-way-match', '/invoice-three-way-match/buy?sample=1']) {
       const page = await app.request(origin + path, {}, env);
       assert.equal(page.status, 200);
       const html = await page.text();
       assert.ok(html.includes(pilotLink));
       assert.ok(html.includes(reportLink));
+      assert.ok(html.includes(escrowLink));
       assert.ok(html.includes(receipt.href.replaceAll('&', '&amp;')));
       const request = html.search(/<h2>Worked example|id="comparison-request"/);
       assert.ok(request > html.indexOf(pilotLink));
@@ -81,7 +86,7 @@ test('MCP clients can discover services and inspect the canonical example withou
     for (const review of teamReviews.filter(entry => entry.catalogSlug)) {
       const match = await client.callTool({ name: 'get_service', arguments: { slug: review.catalogSlug } });
       assert.deepEqual(match.structuredContent.team_review, {
-        title: review.title, scope: review.scope, url: review.details, price_cad: 1000,
+        title: review.title, scope: review.scope, url: review.details, price_cad: 1000, escrow_url: review.escrow,
       });
       const page = await app.request(origin + '/' + review.catalogSlug, {}, env);
       assert((await page.text()).includes('href="' + review.details + '"'));
