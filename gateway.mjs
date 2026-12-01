@@ -251,6 +251,10 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     configuredAddress = payTo;
     return payment;
   }
+  const checkoutLinks = (c, paths) => browserCheckoutScript ? {
+    checkout_url: absolute(c, paths.root + '/buy'),
+    example_checkout_url: absolute(c, paths.root + '/buy?sample=1'),
+  } : {};
   const descriptor = (c, { service, paths, review }) => {
     const receipt = paidDeliveryURL(c, service, paths);
     return {
@@ -261,7 +265,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       network: base,
       example_url: absolute(c, paths.example),
       openapi_url: absolute(c, paths.spec),
-      ...(browserCheckoutScript && { checkout_url:absolute(c, paths.root+'/buy') }),
+      ...checkoutLinks(c, paths),
       ...(review && { team_review: describeReview(review) }),
       ...(receipt && { http_paid_verification_url:receipt }),
       repository: 'https://github.com/gptenv/' + service.slug,
@@ -575,7 +579,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       }
       return c.json({error:'Use POST with a JSON request.',
         example_url:absolute(c,paths.example),openapi_url:absolute(c,paths.spec),
-        ...(browserCheckoutScript && {checkout_url:absolute(c,paths.root+'/buy')})},405,headers);
+        ...checkoutLinks(c, paths)},405,headers);
     });
     app.post(paths.paid, async (c, next) => {
       const payTo = address(c);

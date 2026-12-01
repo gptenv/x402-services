@@ -58,7 +58,7 @@ The [storefront](https://gptenv-x402-catalog.defcronyke.workers.dev/) has a one-
 codex mcp add gptenv-x402-catalog --url https://gptenv-x402-catalog.defcronyke.workers.dev/mcp
 ```
 
-For example, ask your client to find a check that compares an invoice with its purchase order and receipts. Tell it to show the worked result and checkout link before buying anything.
+For example, ask your client to find a check that compares an invoice with its purchase order and receipts. Ask it to show the worked result and `example_checkout_url`. That link opens with the synthetic request already loaded. You choose when to check the price. Use `checkout_url` for a blank request.
 
 The [gptenv x402 checks skill](skills/gptenv-x402-checks/SKILL.md) guides agents through route selection, free examples and price checks. Install it in an agent project with `npx skills add gptenv/x402-services --skill gptenv-x402-checks`.
 

@@ -123,13 +123,16 @@ test('hosted checkout binds the exact example, price and paid route', async () =
   assert.equal((await app.request(origin + path + '/buy')).status, 503);
   const example = await (await app.request(origin + path + '/.well-known/x402', {}, env)).json();
   assert.equal(example.resources[0].checkout_url, origin + path + '/buy');
+  assert.equal(example.resources[0].example_checkout_url, origin + path + '/buy?sample=1');
   const browser = await app.request(origin + path + '/v1/check', {headers:{Accept:'text/html'}}, env);
   assert.equal(browser.status,405);
   assert.equal(browser.headers.get('Allow'),'POST');
   assert.match(await browser.text(), /Pay with a browser wallet/);
   const api = await app.request(origin + path + '/v1/check', {headers:{Accept:'application/json'}}, env);
   assert.equal(api.status,405);
-  assert.equal((await api.json()).checkout_url,origin + path + '/buy');
+  const recovery = await api.json();
+  assert.equal(recovery.checkout_url,origin + path + '/buy');
+  assert.equal(recovery.example_checkout_url,origin + path + '/buy?sample=1');
 });
 
 for (const service of services) {

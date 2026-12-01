@@ -15,11 +15,11 @@ export function registerCatalogMcp(app, entries, describe, search, commerceKitPa
 
   function summary(c, entry) {
     const { url, method, description, price_usdc, network, example_url, openapi_url,
-      checkout_url, repository, team_review, http_paid_verification_url } = describe(c, entry);
+      checkout_url, example_checkout_url, repository, team_review, http_paid_verification_url } = describe(c, entry);
     const { slug, name, category } = entry.service;
     return {
       slug, name, category, description, endpoint: url, method, price_usdc, network,
-      example_url, openapi_url, checkout_url, repository,
+      example_url, openapi_url, checkout_url, example_checkout_url, repository,
       ...(team_review && { team_review }),
       ...(http_paid_verification_url && { http_paid_verification_url }),
     };
@@ -28,6 +28,7 @@ export function registerCatalogMcp(app, entries, describe, search, commerceKitPa
   app.post('/mcp', bodyLimit({ maxSize: 16384 }), async c => {
     const server = new McpServer({ name: 'gptenv-x402-catalog', version: '1.0.0' }, {
       instructions: 'Search and inspect the free service directory. To buy a custom result, use the returned x402 POST endpoint or browser checkout URL.'
+        + ' Share the example checkout URL to open a synthetic request for an unpaid quote.'
         + (commerceKitPath ? ' Use get_commerce_kit for the separate fixed-price ZIP download.' : '')
         + (teamReviews.length ? ' Use list_team_reviews for fixed-scope reviews and booking links.' : ''),
     });

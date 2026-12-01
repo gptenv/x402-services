@@ -65,6 +65,7 @@ for (let index=0;index<services.length;index+=5) {
     const item = resources.get(host+path);
     assert.equal(item.method,'POST',service.slug);
     assert.equal(item.checkout_url,host+'/'+service.slug+'/buy',service.slug);
+    assert.equal(item.example_checkout_url,item.checkout_url+'?sample=1',service.slug);
     assert.deepEqual(item.probe_body,service.example,service.slug);
     assert.deepEqual(declaration.requests[path].body,service.example,service.slug);
     assert.equal(api.paths[path].post['x-payment-info'].price.amount,'0.04',service.slug);
@@ -95,12 +96,13 @@ for (let index=0;index<services.length;index+=5) {
     const [offer] = quote.accepts;
     assert.deepEqual([offer.network,offer.amount,offer.asset.toLowerCase(),offer.payTo.toLowerCase()],
       ['eip155:8453','40000',usdc,recipient],service.slug);
-    const checkout = await fetch(item.checkout_url,{headers:{'User-Agent':ua},signal:AbortSignal.timeout(10000)});
+    const checkout = await fetch(item.example_checkout_url,{headers:{'User-Agent':ua},signal:AbortSignal.timeout(10000)});
     assert.equal(checkout.status,200,service.slug);
     const page = await checkout.text();
     assert(page.includes('data-endpoint="'+item.url+'"') && page.includes('data-amount="40000"'),service.slug);
+    assert(page.includes('The free example is loaded.'),service.slug);
   }));
 }
 console.log(JSON.stringify({checked_at:new Date().toISOString(),verified_services:services.length,
-  amount_micros:40000,verified_downloads:1,download_amount_micros:49000000,
+  amount_micros:40000,verified_example_checkouts:services.length,verified_downloads:1,download_amount_micros:49000000,
   network:'eip155:8453',matches_published_recipient:true,signed_payments_sent:0}));

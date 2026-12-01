@@ -42,6 +42,7 @@ test('MCP clients can discover services and inspect the canonical example withou
 
     const search = await client.callTool({ name: 'find_services', arguments: { query: 'invoice purchase order', limit: 3 } });
     assert.equal(search.structuredContent.services[0].slug, slug);
+    assert.equal(search.structuredContent.services[0].example_checkout_url, origin + '/' + slug + '/buy?sample=1');
     assert(search.structuredContent.services.length <= 3);
     const empty = await client.callTool({ name: 'find_services', arguments: { query: 'zzzznomatch' } });
     assert.deepEqual(empty.structuredContent.services, []);
@@ -52,6 +53,7 @@ test('MCP clients can discover services and inspect the canonical example withou
     assert.equal(service.method, 'POST');
     assert.equal(service.endpoint, origin + '/' + slug + '/v1/check');
     assert.equal(service.checkout_url, origin + '/' + slug + '/buy');
+    assert.equal(service.example_checkout_url, service.checkout_url + '?sample=1');
     assert.equal(service.price_usdc, '0.04');
     assert.equal(service.network, 'eip155:8453');
     const receipt = new URL(service.http_paid_verification_url);
@@ -59,7 +61,9 @@ test('MCP clients can discover services and inspect the canonical example withou
     assert.equal(receipt.searchParams.get('id'), 'rcpt_ba7517b34d544ed6a20c');
     assert.equal(receipt.searchParams.get('url'), service.endpoint);
     const discovery = await (await app.request(origin + '/.well-known/x402', {}, env)).json();
-    assert.equal(discovery.resources.find(item => item.url === service.endpoint).http_paid_verification_url, receipt.href);
+    const resource = discovery.resources.find(item => item.url === service.endpoint);
+    assert.equal(resource.example_checkout_url, service.example_checkout_url);
+    assert.equal(resource.http_paid_verification_url, receipt.href);
     assert.equal(discovery.resources.find(item => item.url.includes('/animation-exposure-sheet/')).http_paid_verification_url, undefined);
     const delimitedSlug = 'delimited-record-shape';
     const delimited = (await client.callTool({ name: 'get_service', arguments: { slug: delimitedSlug } })).structuredContent;
