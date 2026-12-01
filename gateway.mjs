@@ -27,6 +27,7 @@ const paidDeliveryReceipts = new Map([
   ['delimited-record-shape', 'rcpt_d112fe6dd6b54f1b99b2'],
 ]);
 const paidDeliveryOrigin = 'https://gptenv-x402-catalog.defcronyke.workers.dev';
+const delimitedPrepareRequestUrl = 'https://github.com/gptenv/delimited-record-shape#prepare-a-file-from-a-terminal-or-ci';
 const n8nPreviewTags = new Map([
   ['delimited-record-shape', 'n8n-preview-v1'],
   ['invoice-three-way-match', 'n8n-invoice-preview-v1'],
@@ -295,6 +296,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       example_url: absolute(c, paths.example),
       openapi_url: absolute(c, paths.spec),
       ...checkoutLinks(c, paths),
+      ...(service.slug === 'delimited-record-shape' && { prepare_request_url: delimitedPrepareRequestUrl }),
       ...(review && { team_review: describeReview(review) }),
       ...(receipt && { http_paid_verification_url:receipt }),
       ...(payapiListing && { payapi_listing_url:payapiListing }),
@@ -557,6 +559,9 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     const managedCsvLink = service.slug === 'delimited-record-shape'
       ? '<p><a href="https://wurk.fun/store/ec381eb0-c8d7-43b6-9eed-144c51f22782">Order a managed CSV import audit</a> for required fields, data types, and duplicate keys. The WURK listing gives the current price and scope.</p>'
       : '';
+    const prepareRequestLink = service.slug === 'delimited-record-shape'
+      ? '<p><a href="' + delimitedPrepareRequestUrl + '">Prepare a CSV or TSV file from a terminal or CI</a>. The adapter builds request JSON locally.</p>'
+      : '';
     const n8nPreviewTag = n8nPreviewTags.get(service.slug);
     const workflowLink = n8nPreviewTag
       ? '<p>Using n8n? <a href="https://github.com/gptenv/' + service.slug + '/releases/tag/' + n8nPreviewTag
@@ -588,7 +593,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       + '">OpenAPI</a> · <a href="https://github.com/gptenv/' + service.slug + '">Source and usage</a></p>'
       + paidDeliveryLink(paidDeliveryURL(c, service, paths))
       + payapiListingLink(payapiListingURL(c, service))
-      + teamPilotLinks + workflowLink + offlineKitLink + managedCsvLink
+      + teamPilotLinks + prepareRequestLink + workflowLink + offlineKitLink + managedCsvLink
       + '<p>POST a JSON request to <code>' + paths.paid + '</code> with an x402 V2 client.</p>'
       + '<h2>Worked example</h2><h3>Request</h3><pre>'
       + escapeHTML(JSON.stringify(service.example, null, 2)) + '</pre><h3>Result</h3><pre>'
@@ -603,7 +608,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
         if (mode === 'navigate' && !/prefetch/i.test(purpose)) {
           logCheckout(c, 'browser_page');
         }
-        return checkout(c,service,paths,payTo,teamPilotLinks + workflowLink + offlineKitLink + managedCsvLink
+        return checkout(c,service,paths,payTo,teamPilotLinks + prepareRequestLink + workflowLink + offlineKitLink + managedCsvLink
           + payapiListingLink(payapiListingURL(c, service)), paidDeliveryURL(c, service, paths),scriptURL);
       });
     }

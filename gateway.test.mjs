@@ -323,6 +323,7 @@ test('CSV preflight buyers can reach the offline kit and managed audit from the 
     assert.match(html, /<a href="\/commerce-kit">Offline commerce QA kit<\/a>/);
     assert.match(html, /49 USDC on Base/);
     assert.ok(html.includes("https://github.com/gptenv/delimited-record-shape/releases/tag/n8n-preview-v1"));
+    assert.match(html, /href="https:\/\/github\.com\/gptenv\/delimited-record-shape#prepare-a-file-from-a-terminal-or-ci"/);
     assert.match(html, /local checks for CSV date and price formats and inventory exports/);
     assert.match(html, /href="https:\/\/wurk\.fun\/store\/ec381eb0-c8d7-43b6-9eed-144c51f22782">Order a managed CSV import audit<\/a>/);
     assert.match(html, /required fields, data types, and duplicate keys/);
