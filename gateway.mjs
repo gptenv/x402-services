@@ -547,6 +547,9 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       ? '<p>The '
         + '<a href="' + escapeHTML(commerceKitPath) + '">Offline commerce QA kit</a> includes local checks for CSV date and price formats and inventory exports. The ZIP costs 49 USDC on Base.</p>'
       : '';
+    const managedCsvLink = service.slug === 'delimited-record-shape'
+      ? '<p><a href="https://wurk.fun/store/ec381eb0-c8d7-43b6-9eed-144c51f22782">Order a managed CSV import audit</a> for required fields, data types, and duplicate keys. The WURK listing gives the current price and scope.</p>'
+      : '';
     const n8nPreviewTag = n8nPreviewTags.get(service.slug);
     const workflowLink = n8nPreviewTag
       ? '<p>Using n8n? <a href="https://github.com/gptenv/' + service.slug + '/releases/tag/' + n8nPreviewTag
@@ -578,7 +581,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       + '">OpenAPI</a> · <a href="https://github.com/gptenv/' + service.slug + '">Source and usage</a></p>'
       + paidDeliveryLink(paidDeliveryURL(c, service, paths))
       + payapiListingLink(payapiListingURL(c, service))
-      + teamPilotLinks + workflowLink + offlineKitLink
+      + teamPilotLinks + workflowLink + offlineKitLink + managedCsvLink
       + '<p>POST a JSON request to <code>' + paths.paid + '</code> with an x402 V2 client.</p>'
       + '<h2>Worked example</h2><h3>Request</h3><pre>'
       + escapeHTML(JSON.stringify(service.example, null, 2)) + '</pre><h3>Result</h3><pre>'
@@ -593,7 +596,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
         if (mode === 'navigate' && !/prefetch/i.test(purpose)) {
           logCheckout(c, 'browser_page');
         }
-        return checkout(c,service,paths,payTo,teamPilotLinks + workflowLink + offlineKitLink
+        return checkout(c,service,paths,payTo,teamPilotLinks + workflowLink + offlineKitLink + managedCsvLink
           + payapiListingLink(payapiListingURL(c, service)), paidDeliveryURL(c, service, paths),scriptURL);
       });
     }

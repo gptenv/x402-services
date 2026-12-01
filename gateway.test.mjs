@@ -301,7 +301,7 @@ test('storefront search ranks the matching service and preserves escaped queries
 });
 
 
-test('CSV preflight buyers can reach the offline kit from the field-count service', async () => {
+test('CSV preflight buyers can reach the offline kit and managed audit from the field-count service', async () => {
   const browserCheckoutScript = '/* test */';
   const app = createApp(services, {browserCheckoutScript, commerceKitPath:'/commerce-kit'});
   const search = await app.request(origin + '/?q=csv+preflight');
@@ -315,6 +315,8 @@ test('CSV preflight buyers can reach the offline kit from the field-count servic
     assert.match(html, /49 USDC on Base/);
     assert.ok(html.includes("https://github.com/gptenv/delimited-record-shape/releases/tag/n8n-preview-v1"));
     assert.match(html, /local checks for CSV date and price formats and inventory exports/);
+    assert.match(html, /href="https:\/\/wurk\.fun\/store\/ec381eb0-c8d7-43b6-9eed-144c51f22782">Order a managed CSV import audit<\/a>/);
+    assert.match(html, /required fields, data types, and duplicate keys/);
     if (path.includes('/buy')) {
       assert.match(html, /<details id="delimited-import">/);
       assert.match(html, /<label for="delimited-content">/);
@@ -326,10 +328,12 @@ test('CSV preflight buyers can reach the offline kit from the field-count servic
   }
 
   const other = await app.request(origin + '/animation-exposure-sheet', {}, env);
-  assert.doesNotMatch(await other.text(), /Offline commerce QA kit/);
+  assert.doesNotMatch(await other.text(), /Offline commerce QA kit|Order a managed CSV import audit/);
   const noKit = createApp(services, {browserCheckoutScript});
   const page = await noKit.request(origin + '/delimited-record-shape', {}, env);
-  assert.doesNotMatch(await page.text(), /Offline commerce QA kit/);
+  const html = await page.text();
+  assert.doesNotMatch(html, /Offline commerce QA kit/);
+  assert.match(html, /Order a managed CSV import audit/);
 });
 
 test('links the GitHub Actions importer from the CI budget service and checkout', async () => {
