@@ -4,20 +4,13 @@ import { bodyLimit } from 'hono/body-limit';
 import { z } from 'zod';
 
 const annotations = { readOnlyHint: true, openWorldHint: false };
-const tokenize = text => text.toLowerCase().match(/[a-z0-9]+/g) ?? [];
 const asResult = data => ({
   structuredContent: data,
   content: [{ type: 'text', text: JSON.stringify(data) }],
 });
 
-export function registerCatalogMcp(app, entries, describe) {
+export function registerCatalogMcp(app, entries, describe, search) {
   const bySlug = new Map(entries.map(entry => [entry.service.slug, entry]));
-  const index = entries.map(entry => ({
-    entry,
-    name: new Set(tokenize(entry.service.name)),
-    category: new Set(tokenize(entry.service.category)),
-    description: new Set(tokenize(entry.service.description)),
-  }));
 
   function summary(c, entry) {
     const { url, method, description, price_usdc, network, example_url, openapi_url, checkout_url, repository } = describe(c, entry);
@@ -40,19 +33,10 @@ export function registerCatalogMcp(app, entries, describe) {
         limit: z.int().min(1).max(20).default(8),
       },
     }, ({ query, limit }) => {
-      const terms = [...new Set(tokenize(query))];
-      const results = index.map(({ entry, name, category, description }) => {
-        const weights = terms.map(term => name.has(term) ? 4 : category.has(term) ? 2 : description.has(term) ? 1 : 0);
-        return {
-          entry,
-          matches: weights.filter(Boolean).length,
-          score: weights.reduce((sum, weight) => sum + weight, 0),
-        };
-      }).filter(({ matches }) => matches > 0)
-        .sort((a, b) => b.matches - a.matches || b.score - a.score || a.entry.service.slug.localeCompare(b.entry.service.slug));
+      const results = search(query);
       return asResult({
         total_matches: results.length,
-        services: results.slice(0, limit).map(({ entry }) => summary(c, entry)),
+        services: results.slice(0, limit).map(entry => summary(c, entry)),
       });
     });
 

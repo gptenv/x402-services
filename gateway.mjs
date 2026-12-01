@@ -24,7 +24,7 @@ const escapeHTML = value => value.replace(/[&<>"']/g, char => ({
 
 function landing(c, title, content, headers = {}, status = 200) {
   return c.html('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'
-    + escapeHTML(title) + '</title><style>body{font:1rem/1.6 system-ui;color:#142b25;background:#f5f8f5;margin:auto;max-width:55rem;padding:2rem 1rem}a{color:#08765c}li{margin:.55rem 0}pre{background:#fff;overflow:auto;padding:1rem}code{overflow-wrap:anywhere}</style><main><h1>'
+    + escapeHTML(title) + '</title><style>body{font:1rem/1.6 system-ui;color:#142b25;background:#f5f8f5;margin:auto;max-width:55rem;padding:2rem 1rem}a{color:#08765c}li{margin:.55rem 0}pre{background:#fff;overflow:auto;padding:1rem}code{overflow-wrap:anywhere}form[role=search] input,form[role=search] button{font:inherit;box-sizing:border-box;min-height:44px;padding:.35rem .55rem;margin:.15rem 0}form[role=search] input{max-width:100%}</style><main><h1>'
     + escapeHTML(title) + '</h1>' + content + '</main></html>', status, headers);
 }
 
@@ -61,6 +61,30 @@ const pathsFor = slug => ({
   spec: '/' + slug + '/openapi.json',
 });
 
+const tokenize = text => text.toLowerCase().match(/[a-z0-9]+/g) ?? [];
+
+function createSearch(entries) {
+  const index = entries.map(entry => ({
+    entry,
+    name: new Set(tokenize(entry.service.name)),
+    category: new Set(tokenize(entry.service.category)),
+    description: new Set(tokenize(entry.service.description)),
+  }));
+  return query => {
+    const terms = [...new Set(tokenize(query))];
+    return index.map(({ entry, name, category, description }) => {
+      const weights = terms.map(term => name.has(term) ? 4 : category.has(term) ? 2 : description.has(term) ? 1 : 0);
+      return {
+        entry,
+        matches: weights.filter(Boolean).length,
+        score: weights.reduce((sum, weight) => sum + weight, 0),
+      };
+    }).filter(({ matches }) => matches > 0)
+      .sort((a, b) => b.matches - a.matches || b.score - a.score || a.entry.service.slug.localeCompare(b.entry.service.slug))
+      .map(({ entry }) => entry);
+  };
+}
+
 export function createApp(services, { facilitatorUrl = 'https://facilitator.payai.network', browserCheckoutScript, registerCatalogMcp, teamReviews = [] } = {}) {
   const app = new Hono();
   const address = c => /^0x[0-9a-f]{40}$/i.test(c.env?.PAY_TO ?? '') ? c.env.PAY_TO : null;
@@ -72,6 +96,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     const result = service.run(service.schema.parse(service.example));
     return { service, paths, input, result };
   });
+  const search = createSearch(entries);
   let payment;
   let configuredAddress;
   function middlewareFor(payTo) {
@@ -122,7 +147,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     app.use(path, publicReadCors);
   }
 
-  registerCatalogMcp?.(app, entries, descriptor);
+  registerCatalogMcp?.(app, entries, descriptor, search);
   app.get('/health', c => c.json({ status:'ok', services:entries.length }));
   if (browserCheckoutScript) {
     app.get('/assets/browser-buyer.js', c => c.body(browserCheckoutScript, 200, {
@@ -140,14 +165,27 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
         + '">View WURK escrow listing</a></p></section>').join('')));
   }
 
-  app.get('/', c => landing(c, 'gptenv x402 services',
-    '<p>Use a free worked example to check the input and output. A custom request costs 0.04 USDC on Base.</p>'
+  app.get('/', c => {
+    const query = (c.req.query('q') ?? '').trim().slice(0, 160);
+    const matches = query ? search(query) : entries;
+    const form = '<form action="/" method="get" role="search"><label for="catalog-query">Find a service</label><br>'
+      + '<input type="search" id="catalog-query" name="q" maxlength="160" size="26" value="'
+      + escapeHTML(query) + '"> <button type="submit">Search</button></form>';
+    const results = query
+      ? '<p>' + (matches.length ? matches.length + (matches.length === 1 ? ' matching service.' : ' matching services.') : 'No matching services.')
+        + ' <a href="/">Show all services</a></p>'
+      : '';
+    return landing(c, 'gptenv x402 services',
+      '<p>Use a free worked example to check the input and output. A custom request costs 0.04 USDC on Base.</p>'
+      + form + results
       + '<p><a href="/.well-known/x402">x402 catalog</a> · <a href="mailto:jeremy@jeremycarter.ca">Support</a>'
       + (reviewLinks ? ' · <a href="/team-reviews">Team reviews</a>' : '') + '</p>'
       + (registerCatalogMcp ? '<p>Free MCP search and examples at <code>' + escapeHTML(absolute(c, '/mcp')) + '</code>.</p>' : '')
       + sponsorLinks + '<ul>'
-      + entries.map(({ service, paths }) => '<li><a href="' + paths.root + '">' + escapeHTML(service.name)
-        + '</a> — ' + escapeHTML(service.description) + '</li>').join('') + '</ul>'));
+      + matches.map(({ service, paths }) => '<li><a href="' + paths.root + '">' + escapeHTML(service.name)
+        + '</a> — ' + escapeHTML(service.description) + '</li>').join('') + '</ul>',
+      query ? {'X-Robots-Tag':'noindex, follow'} : {});
+  });
   const publishCatalog = c => c.json({ x402Version:2, name:'gptenv x402 services',
     resources:entries.map(entry => descriptor(c, entry)) }, address(c) ? 200 : 503);
   app.get('/.well-known/x402', publishCatalog);

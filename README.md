@@ -15,6 +15,8 @@
 - [x402mpp.sh](https://x402mpp.sh/api/) accepted all 106 exact URLs into its crawl queue. [Lumière PayCheck](https://lumierepaycheck.org/sellers/add) queued 53 URLs and read all 106 seller test requests. Its queue was busy for the remaining 53. [the402](https://the402.dev/submit) published six URLs before rate limiting subsequent submissions.
 - Participating search engines received the sitemap URLs through IndexNow. Check indexing separately.
 
+Search the storefront by task, service name, or category. Open a result to see its free example and checkout.
+
 ## Find services over MCP
 
 Connect an MCP client over Streamable HTTP to `https://gptenv-x402-catalog.defcronyke.workers.dev/mcp`. Use `find_services` to search by task, then `get_service` with a returned slug to read a worked example, request schema, and purchase links. Both tools are free and read-only.

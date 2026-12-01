@@ -171,3 +171,23 @@ test('cross-origin buyers can read public discovery, examples and OpenAPI', asyn
   assert.equal(preflight.status,204);
   assert.match(preflight.headers.get('Access-Control-Allow-Methods'), /POST/);
 });
+
+test('storefront search ranks the matching service and preserves escaped queries', async () => {
+  const app = createApp(services);
+  const root = await app.request(origin + '/');
+  assert.match(await root.text(), /name="q"/);
+  const search = await app.request(origin + '/?q=invoice%20purchase%20order');
+  assert.equal(search.status,200);
+  const html = await search.text();
+  const first = html.match(/<ul><li><a href="([^"]+)"/)?.[1];
+  assert.equal(first,'/invoice-three-way-match');
+  assert.equal(html.includes('/animation-exposure-sheet'),false);
+
+  const query = '<img src=x onerror=alert(1)>';
+  const empty = await app.request(origin + '/?q=' + encodeURIComponent(query));
+  const safe = await empty.text();
+  assert.equal(safe.includes(query),false);
+  assert.match(safe,/value="&lt;img src=x onerror=alert\(1\)&gt;"/);
+  const missing = await app.request(origin + '/?q=zzzznomatch');
+  assert.match(await missing.text(),/No matching services/);
+});
