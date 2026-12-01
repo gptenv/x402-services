@@ -84,7 +84,7 @@ test('MCP clients can discover services and inspect the canonical example withou
     assert.match(report, /Missing order line, Billed before receipt/);
     const pilotLink = 'href="' + service.team_review.url + '"';
     const reportLink = 'href="' + sampleReport + '"';
-    const escrowLink = 'href="' + service.team_review.escrow_url + '"';
+    const escrowLink = 'href="/team-reviews/invoice-three-way-match/escrow"';
     for (const path of ['/invoice-three-way-match', '/invoice-three-way-match/buy?sample=1']) {
       const page = await app.request(origin + path, {}, env);
       assert.equal(page.status, 200);
@@ -108,7 +108,8 @@ test('MCP clients can discover services and inspect the canonical example withou
         assert.equal(page.status, 200);
         const html = await page.text();
         const request = html.search(/<h2>Worked example|id="comparison-request"/);
-        for (const url of [review.details, review.escrow]) {
+        const escrowPath = '/team-reviews/' + review.slug + '/escrow';
+        for (const url of [review.details, escrowPath]) {
           const button = html.indexOf('href="' + url + '"');
           assert.ok(button >= 0 && button < request, review.title + ' ' + suffix + ' ' + url);
         }

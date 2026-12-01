@@ -22,6 +22,10 @@ test('team review escrow links redirect to fixed listings and count browser hand
     assert(index.includes('href="' + escrowPath + '"'));
     const link = await app.request(origin + escrowPath, {}, env);
     assert.equal(link.headers.get('Location'), review.escrow);
+    if (review.catalogSlug) {
+      const page = await (await app.request(origin + '/' + review.catalogSlug, {}, env)).text();
+      assert(page.includes('href="' + escrowPath + '"'), review.catalogSlug);
+    }
   }
   assert(invoice.includes('href="' + path + '"'));
   const destination = 'https://wurk.fun/store/358b55d0-f9ea-4bf3-b771-d9cbe928c481';

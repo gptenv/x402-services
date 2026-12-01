@@ -315,7 +315,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
   const invoicePilotLinks = invoiceReview && entries.some(({service}) => service.slug === invoiceReview.catalogSlug)
     ? '<p><a href="' + invoiceReportPath + '">View a sample exceptions report</a> · '
       + '<a href="' + escapeHTML(invoiceReview.details) + '">Book the C$1,000 invoice reconciliation pilot</a> · '
-      + '<a href="' + escapeHTML(invoiceReview.escrow) + '">View WURK’s USDC escrow quote</a></p>'
+      + '<a href="' + escapeHTML(escrowPath(invoiceReview)) + '">View WURK’s USDC escrow quote</a></p>'
     : '';
   const logVisit = (stage, service) => async (c, next) => {
     logStorefront(c, 'gptenv_x402_storefront', stage, service);
@@ -511,7 +511,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     const teamPilotLinks = service.slug === 'invoice-three-way-match' ? invoicePilotLinks
       : review ? '<section><h2>Related team review</h2><p>' + escapeHTML(review.scope)
         + '</p><p><a href="' + escapeHTML(review.details) + '">' + escapeHTML(review.title)
-        + '</a> (C$1,000 direct) · <a href="' + escapeHTML(review.escrow)
+        + '</a> (C$1,000 direct) · <a href="' + escapeHTML(escrowPath(review))
         + '">View WURK’s USDC escrow quote</a></p></section>' : '';
     const offlineKitLink = service.slug === 'delimited-record-shape' && commerceKitPath
       ? '<p>The '
