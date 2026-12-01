@@ -40,7 +40,8 @@ test('MCP clients can discover services and inspect the canonical example withou
     assert.equal(service.network, 'eip155:8453');
     assert.deepEqual(service.example.request, expected.example);
     assert.deepEqual(service.example.result, expected.expected);
-    assert.equal(service.team_review, undefined);
+    assert.equal(service.team_review.price_cad, 1000);
+    assert(service.team_review.url.endsWith('/invoice-three-way-match/team-review'));
 
     for (const review of teamReviews.filter(entry => entry.catalogSlug)) {
       const match = await client.callTool({ name: 'get_service', arguments: { slug: review.catalogSlug } });
@@ -53,6 +54,8 @@ test('MCP clients can discover services and inspect the canonical example withou
 
     const missing = await client.callTool({ name: 'get_service', arguments: { slug: 'missing' } });
     assert.equal(missing.isError, true);
+    const unrelated = await client.callTool({ name: 'get_service', arguments: { slug: 'archive-custody-replay' } });
+    assert.equal(unrelated.structuredContent.team_review, undefined);
     assert.equal((await app.request(origin + '/mcp')).status, 405);
   } finally {
     await client.close();

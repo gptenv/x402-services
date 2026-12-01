@@ -253,6 +253,8 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     }));
   }
   const reviewLinks = teamReviews.length > 0;
+  const invoiceReview = reviewsByService.get('invoice-three-way-match');
+  const invoiceReviewPath = '/invoice-three-way-match/team-review';
   const logVisit = (stage, service) => async (c, next) => {
     logStorefront(c, 'gptenv_x402_storefront', stage, service);
     await next();
@@ -264,6 +266,19 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
         + '</h2><p>' + escapeHTML(scope) + '</p><p><a href="' + escapeHTML(details)
         + '">Review scope and booking</a> · <a href="' + escapeHTML(escrow)
         + '">View WURK escrow listing</a></p></section>').join('')));
+  }
+  if (invoiceReview) {
+    const subject = encodeURIComponent('Invoice reconciliation pilot');
+    const brief = encodeURIComponent('Target date:\nExport formats and approximate row counts:\nAcceptance criteria:\n');
+    app.get(invoiceReviewPath, logVisit('team_review', 'invoice-three-way-match'), c => landing(c, invoiceReview.title,
+      '<p><a href="/invoice-three-way-match">View the tool and its worked example</a></p>'
+      + '<p><strong>C$1,000 fixed fee.</strong> Reconcile one batch in one currency against purchase order and receipt exports.</p>'
+      + '<h2>What you receive</h2><ul><li>A row-level report of missing order lines, billed quantities above receipts or orders, and unit-price differences.</li>'
+      + '<li>A reusable mapping for your export columns and one rerun with a corrected export.</li></ul>'
+      + '<p>Provide up to 200 invoice lines, 200 purchase order lines and 400 receipt rows with stable matching IDs. Share redacted column headers first so we can agree on the inputs. Remove bank details, personal information and credentials.</p>'
+      + '<h2>Book the pilot</h2><p>Delivery within three days of receiving the agreed inputs. Direct payment is due after scope is confirmed and before work begins.</p>'
+      + '<p><a href="mailto:jeremy@jeremycarter.ca?subject=' + subject + '&amp;body=' + brief
+      + '">Email Jeremy to book</a> · <a href="' + escapeHTML(invoiceReview.escrow) + '">Order with USDC escrow on WURK</a></p>'));
   }
 
   app.get('/', c => {
@@ -308,7 +323,8 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     return proof ? c.text(proof, 200, {'Cache-Control':'no-store'}) : c.notFound();
   });
   app.get('/robots.txt', c => c.text('Sitemap: ' + absolute(c,'/sitemap.txt') + '\n'));
-  app.get('/sitemap.txt', c => c.text(['/',...(reviewLinks ? ['/team-reviews'] : []),...entries.map(entry=>entry.paths.root)].map(path=>absolute(c,path)).join('\n')+'\n'));
+  app.get('/sitemap.txt', c => c.text(['/',...(reviewLinks ? ['/team-reviews'] : []),
+    ...(invoiceReview ? [invoiceReviewPath] : []),...entries.map(entry=>entry.paths.root)].map(path=>absolute(c,path)).join('\n')+'\n'));
   app.get('/:proof{[a-f0-9]+\\.txt}', c => {
     const key=c.env?.INDEXNOW_KEY;
     if (!/^[a-f0-9]{32}$/.test(key??'') || c.req.param('proof')!==key+'.txt') return c.notFound();

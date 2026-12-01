@@ -83,7 +83,7 @@ For real input, replace the fixture with redacted JSON that matches the route's 
 
 ## Book a team review
 
-The [team-review page](https://gptenv-x402-catalog.defcronyke.workers.dev/team-reviews) links the five C$1,000 direct offers and their existing WURK escrow listings. Read the scope and checkout terms on the selected offer.
+The [team-review page](https://gptenv-x402-catalog.defcronyke.workers.dev/team-reviews) links six C$1,000 direct offers and their WURK escrow listings. The [invoice reconciliation pilot](https://gptenv-x402-catalog.defcronyke.workers.dev/invoice-three-way-match/team-review) covers one redacted batch and includes a reusable column mapping, a row-level exceptions report, and one rerun. [Invoice pilot on WURK](https://wurk.fun/store/358b55d0-f9ea-4bf3-b771-d9cbe928c481)
 
 ## Sponsor ongoing maintenance
 

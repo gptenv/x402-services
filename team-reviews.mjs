@@ -34,10 +34,21 @@ const offers = [
   },
 ];
 
-export const teamReviews = offers.map(({ slug, title, scope, catalogSlug, listing }) => ({
+const remoteReviews = offers.map(({ slug, title, scope, catalogSlug, listing }) => ({
   title,
   scope,
   catalogSlug,
   details: 'https://' + slug + '.defcronyke.workers.dev/team-review',
   escrow: 'https://wurk.fun/store/' + listing,
 }));
+
+export const teamReviews = [
+  ...remoteReviews,
+  {
+    title: 'Invoice reconciliation pilot',
+    scope: 'Reconcile one redacted invoice batch against purchase order and receipt exports.',
+    catalogSlug: 'invoice-three-way-match',
+    details: 'https://gptenv-x402-catalog.defcronyke.workers.dev/invoice-three-way-match/team-review',
+    escrow: 'https://wurk.fun/store/358b55d0-f9ea-4bf3-b771-d9cbe928c481',
+  },
+];
