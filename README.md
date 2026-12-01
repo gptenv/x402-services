@@ -25,6 +25,31 @@ Each custom POST costs **0.04 USDC on Base** using x402 V2 exact payments. Start
 
 For a browser wallet, choose **Pay with a browser wallet** on the service page. Load the sample or paste a redacted request. **Check price** validates the request schema and makes an unsigned request. **Pay** asks your wallet to approve one payment and shows the Base receipt after settlement. The browser includes the provider’s Bazaar declaration with the payment payload so eligible purchases can support facilitator discovery.
 
+### AgentCash CLI
+
+Discover the catalog from its OpenAPI document.
+
+```sh
+npx --yes --package @agentcash/discovery@1.7.5 discovery   https://gptenv-x402-catalog.defcronyke.workers.dev
+```
+
+Load the Invoice Three-Way Match fixture and run an unpaid check for the exact POST contract. This example requires `curl` and `jq`.
+
+```sh
+catalog=https://gptenv-x402-catalog.defcronyke.workers.dev
+route="$catalog/invoice-three-way-match/v1/check"
+request=$(curl -fsS "$catalog/invoice-three-way-match/example" | jq -ce '.request')
+npx --yes agentcash@0.17.1 check "$route" -m POST   -H 'Content-Type: application/json' -b "$request" --format json
+```
+
+When you intend to purchase a result, use a funded AgentCash wallet and the same request. This command can spend up to **0.04 USDC**.
+
+```sh
+npx --yes agentcash@0.17.1 fetch "$route" -m POST   -H 'Content-Type: application/json' -b "$request" --format json   --payment-protocol x402 --payment-network base --max-amount 0.04
+```
+
+For real input, replace the fixture with redacted JSON that matches the route's schema. Save the payment receipt from the response before retrying an uncertain payment.
+
 ## Book a team review
 
 The [team-review page](https://gptenv-x402-catalog.defcronyke.workers.dev/team-reviews) links the five C$1,000 direct offers and their existing WURK escrow listings. Read the scope and checkout terms on the selected offer.
