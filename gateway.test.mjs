@@ -8,6 +8,30 @@ const origin = 'https://catalog.test';
 const recipient = '0x' + '1'.repeat(40);
 const env = {PAY_TO:recipient};
 
+test('storefront records bounded referral labels and excludes operations probes', async t => {
+  const app = createApp([services[0]], {browserCheckoutScript:'/* bundled checkout */'});
+  const records = [];
+  t.mock.method(console, 'info', event => records.push(event));
+  const source = { 'Sec-Fetch-Mode':'navigate', Referer:'https://www.x402scan.com/server/private-id?query=private' };
+  const slug = services[0].slug;
+
+  assert.equal((await app.request(origin + '/?q=private', {headers:source}, env)).status, 200);
+  assert.equal((await app.request(origin + '/' + slug + '/example', {
+    headers:{ ...source, Referer:origin + '/' + slug },
+  }, env)).status, 200);
+  assert.equal((await app.request(origin + '/' + slug + '/buy', {
+    headers:{ Referer:'not a URL' },
+  }, env)).status, 200);
+  assert.equal((await app.request(origin + '/', {headers:{...source, 'User-Agent':'gptenv-x402-Operations/1.0'}}, env)).status, 200);
+  assert.equal((await app.request(origin + '/', {headers:{Referer:source.Referer}}, env)).status, 200);
+
+  assert.deepEqual(records, [
+    {event:'gptenv_x402_storefront', stage:'search', source:'x402scan'},
+    {event:'gptenv_x402_storefront', stage:'example', source:'internal', service:slug},
+    {event:'gptenv_x402_browser_checkout', stage:'page', source:'unknown', service:slug},
+  ]);
+});
+
 test('hosted checkout binds the exact example, price and paid route', async () => {
   const service = services[0];
   const path = '/' + service.slug;

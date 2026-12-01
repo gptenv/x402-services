@@ -18,9 +18,39 @@ const invalidRequest = 'Request does not match the OpenAPI input schema.';
 const sponsorLinks = '<p>Support catalog maintenance through GitHub Sponsors. '
   + '<a href="https://github.com/sponsors/gptenv">Sponsor gptenv</a> · '
   + '<a href="https://github.com/sponsors/defcron">Sponsor Jeremy Carter</a></p>';
+const referralSources = new Map([
+  ['agent-control.net', 'agent-control'],
+  ['agent-tools.cloud', 'agent-tools'],
+  ['agent402.tools', 'agent402'],
+  ['fiatdock.com', 'fiatdock'],
+  ['github.com', 'github'],
+  ['lumierepaycheck.org', 'lumiere'],
+  ['market402.com', 'market402'],
+  ['mcp.directory', 'mcp-directory'],
+  ['mcpservers.org', 'mcp-servers'],
+  ['payapi.market', 'payapi'],
+  ['registry.modelcontextprotocol.io', 'mcp-registry'],
+  ['settled.tools', 'settled'],
+  ['true402.dev', 'true402'],
+  ['x402scan.com', 'x402scan'],
+]);
 const escapeHTML = value => value.replace(/[&<>"']/g, char => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;',
 })[char]);
+
+function logStorefront(c, event, stage, service) {
+  if (c.req.header('User-Agent')?.startsWith('gptenv-x402-Operations/')) return;
+  if (event === 'gptenv_x402_storefront' && c.req.header('Sec-Fetch-Mode') !== 'navigate') return;
+  const referrer = c.req.header('Referer');
+  const from = referrer && URL.canParse(referrer) ? new URL(referrer) : null;
+  let source = 'unknown';
+  if (from) {
+    source = from.origin === new URL(c.req.url).origin
+      ? 'internal'
+      : referralSources.get(from.hostname.replace(/^www\./, '')) ?? 'other';
+  }
+  console.info({event,stage,source,...(service && {service})});
+}
 
 function landing(c, title, content, headers = {}, status = 200) {
   return c.html('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'
@@ -164,8 +194,12 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     }));
   }
   const reviewLinks = teamReviews.length > 0;
+  const logVisit = (stage, service) => async (c, next) => {
+    logStorefront(c, 'gptenv_x402_storefront', stage, service);
+    await next();
+  };
   if (reviewLinks) {
-    app.get('/team-reviews', c => landing(c, 'Team reviews',
+    app.get('/team-reviews', logVisit('team_reviews'), c => landing(c, 'Team reviews',
       '<p><a href="/">Browse the x402 catalog</a></p><p>Each direct review is C$1,000. Open the offer for scope, scheduling and payment details, or check the current escrow quote on WURK.</p>'
       + teamReviews.map(({ title, scope, details, escrow }) => '<section><h2>' + escapeHTML(title)
         + '</h2><p>' + escapeHTML(scope) + '</p><p><a href="' + escapeHTML(details)
@@ -175,6 +209,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
 
   app.get('/', c => {
     const query = (c.req.query('q') ?? '').trim().slice(0, 160);
+    logStorefront(c, 'gptenv_x402_storefront', query ? 'search' : 'home');
     const matches = query ? search(query) : entries;
     const form = '<form action="/" method="get" role="search"><label for="catalog-query">Find a service</label><br>'
       + '<input type="search" id="catalog-query" name="q" maxlength="160" size="26" value="'
@@ -234,8 +269,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
   for (const entry of entries) {
     const { service, paths, result, review } = entry;
     function logCheckout(c, stage) {
-      const opsProbe = c.req.header('User-Agent')?.startsWith('gptenv-x402-Operations/');
-      if (!opsProbe) console.info({event:'gptenv_x402_browser_checkout',service:service.slug,stage});
+      logStorefront(c, 'gptenv_x402_browser_checkout', stage, service.slug);
     }
 
     for (const path of [paths.example, paths.spec, paths.root+'/.well-known/x402']) {
@@ -244,7 +278,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     app.use(paths.paid, cors({ allowMethods:['POST'], allowHeaders:['Content-Type','Payment-Signature',checkoutHeader],
       exposeHeaders:['Payment-Required','Payment-Response'] }));
     app.use(paths.paid, bodyLimit({ maxSize:131072 }));
-    app.get(paths.root, c => landing(c, service.name,
+    app.get(paths.root, logVisit('service', service.slug), c => landing(c, service.name,
       '<p>' + escapeHTML(service.description) + '</p><p>Custom requests cost 0.04 USDC on Base.</p>'
       + '<p><a href="' + paths.example + '">Download example JSON</a> · <a href="' + paths.spec
       + '">OpenAPI</a> · <a href="https://github.com/gptenv/' + service.slug + '">Source and usage</a></p>'
@@ -257,7 +291,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       + (review ? '<section><h2>Related team review</h2><p>' + escapeHTML(review.scope)
         + '</p><p><a href="' + escapeHTML(review.details) + '">' + escapeHTML(review.title)
         + '</a> · C$1,000</p></section>' : '') + sponsorLinks));
-    app.get(paths.example, c => c.json({ request:service.example, result }));
+    app.get(paths.example, logVisit('example', service.slug), c => c.json({ request:service.example, result }));
     if (browserCheckoutScript) {
       app.get(paths.root+'/buy', c => {
         const payTo = address(c);
