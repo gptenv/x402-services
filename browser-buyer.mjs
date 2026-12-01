@@ -93,29 +93,23 @@ if (delimitedImport) {
   });
 }
 
-fill.addEventListener('click', async () => {
+async function checkQuote({ useSample = false } = {}) {
+  if (busy || priorPayment) return;
   busy = true;
   quoted = undefined;
-  update('Loading the free example…');
+  update(useSample ? 'Loading the free example…' : 'Checking the live price…');
   try {
-    const response = await fetch(example, { redirect: 'error', signal: AbortSignal.timeout(12000) });
-    if (!response.ok) throw new Error();
-    const sample = await response.json();
-    input.value = JSON.stringify(sample.request, null, 2);
-    status.textContent = 'Example loaded. Check the price when you are ready.';
-  } catch {
-    status.textContent = 'The example could not be loaded. You can still paste your own request.';
-  } finally {
-    busy = false;
-    refreshButtons();
-  }
-});
-
-preview.addEventListener('click', async () => {
-  busy = true;
-  quoted = undefined;
-  update('Checking the live price…');
-  try {
+    if (useSample) {
+      try {
+        const response = await fetch(example, { redirect: 'error', signal: AbortSignal.timeout(12000) });
+        if (!response.ok) throw new Error();
+        const sample = await response.json();
+        input.value = JSON.stringify(sample.request, null, 2);
+      } catch {
+        throw new Error('The example could not be loaded. You can still paste your own request.');
+      }
+      update('Checking the live price…');
+    }
     let parsed;
     try { parsed = JSON.parse(input.value); }
     catch { throw new Error('Enter a valid JSON request.'); }
@@ -135,7 +129,10 @@ preview.addEventListener('click', async () => {
     busy = false;
     refreshButtons();
   }
-});
+}
+
+fill.addEventListener('click', () => checkQuote({ useSample: true }));
+preview.addEventListener('click', () => checkQuote());
 
 pay.addEventListener('click', async () => {
   if (!quoted || busy || priorPayment) return;

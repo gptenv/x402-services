@@ -169,7 +169,7 @@ function checkout(c, service, paths, payTo, relatedOffers, receipt) {
       <label for="comparison-request">Request JSON</label><br>
       <textarea id="comparison-request" rows="12" cols="68" autocomplete="off" spellcheck="false"
         style="width:100%;box-sizing:border-box;font:1rem monospace">${sample}</textarea>
-      <p style="display:flex;flex-wrap:wrap;gap:.45rem"><button id="fill-sample" type="button" disabled>Load free example</button>
+      <p style="display:flex;flex-wrap:wrap;gap:.45rem"><button id="fill-sample" type="button" disabled>Load example and check price</button>
       <button id="check-quote" type="button" disabled>Check price</button>
       <button id="pay-for-comparison" type="button" disabled>Pay 0.04 USDC</button></p>
       <p id="buyer-status" role="status">${sample
