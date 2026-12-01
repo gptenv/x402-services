@@ -10,7 +10,7 @@
 - [MCP Lantern](https://mcplantern.com/server/sub_cf692e5596e7) and [mcp.tc](https://mcp.tc/i/gptenv-x402-service-catalog) list the catalog's direct MCP endpoint and health.
 - [AllMCPs](https://allmcps.com/docs/api) accepted the free MCP catalog submission as `gptenv-x402-service-catalog` on December 1, 2026. The contact email is confirmed and the listing is pending review.
 - [API Tracker](https://apitracker.io/submit) accepted the REST API catalog and public OpenAPI document for editorial review on December 1, 2026 after email confirmation.
-- [x402scan](https://www.x402scan.com/server/70ac3508-8be5-4da6-8f53-ddba1cfc1233) exposes all 106 paid checks. [Agent402](https://agent402.tools/api/index?seller=gptenv-x402-catalog.defcronyke.workers.dev) exposes all 106 checks and the 49 USDC kit download. Buyers can pay the download endpoint directly. Agent402's automatic purchase router reports that the seller still needs to meet its settlement threshold.
+- [x402scan](https://www.x402scan.com/server/70ac3508-8be5-4da6-8f53-ddba1cfc1233) exposes all 106 paid checks. [Agent402](https://agent402.tools/api/index?seller=gptenv-x402-catalog.defcronyke.workers.dev) exposes all 106 checks and the 49 USDC kit download. Agent402 reports limited Base routing for all 106 comparison calls. Buy the 49 USDC kit directly.
 - [AgentPay Directory](https://agentpaystore.com/) accepted the Commerce Cutover QA Kit, Invoice Three-Way Match, and all five Release & Data QA endpoints for review on December 1, 2026. All seven listings are pending.
 - [x402dash](https://api.x402dash.com/v1/liveness?endpoint=gptenv-x402-catalog.defcronyke.workers.dev%2Fcommerce-kit%2Fv1%2Fdownload) lists the kit download at 49 USDC on Base. x402dash accepted the live quote and currently marks integration readiness as pending review.
 - SarnAI search lists the [free MCP catalog](https://board.sarnai.dev/listings/eede3668-ce8b-48f2-b1f3-56fde22efcd2) and the [Offline Commerce Cutover QA Kit](https://board.sarnai.dev/listings/c4d67b58-5a17-4c35-a79f-55e0bf8e90f4) at 49 USDC. [Delimited Record Shape](https://board.sarnai.dev/listings/3e726fad-d471-4a99-9912-1f7dec26e591), [Invoice Three-Way Match](https://board.sarnai.dev/listings/8cdfbe3a-f4ca-4a6d-a4c8-c60238516449), and [Archive Custody Replay](https://board.sarnai.dev/listings/5f5fd2b6-f962-41eb-b73f-98f39a925f99) each cost 0.04 USDC on Base. Each paid listing publishes the current Base recipient. Use its worked example and POST route to preview payment terms. GET requests to paid POST routes return HTTP 405.
@@ -95,6 +95,19 @@ npx --yes agentcash@0.17.1 fetch "$route" -m POST \
 ```
 
 For real input, replace the fixture with redacted JSON that matches the route's schema. Save the payment receipt from the response before retrying an uncertain payment.
+
+### Find Invoice Three-Way Match in Agent402
+
+Use the free Agent402 search to check whether its external router currently matches your task. Confirm that the result URL is the exact invoice check and review the current quote before choosing a paid option.
+
+```sh
+curl -fsSG https://agent402.tools/api/route \
+  --data-urlencode 'q=compare purchase order goods receipt and invoice to find discrepancies' \
+  --data-urlencode 'network=base' --data-urlencode 'include=external' |
+  jq '.results[0] | {url, priceUsd, executeVia, executeViaCallableNow, executeViaLane}'
+```
+
+On December 1, 2026, this query returned Invoice Three-Way Match first with a **0.05 USDC** routed quote, including the **0.01 USDC** Agent402 fee. Agent402 marks this route `unproven` and applies a spending limit to that lane. For a specific seller or if routing is unavailable, use the [direct checkout](https://gptenv-x402-catalog.defcronyke.workers.dev/invoice-three-way-match) at **0.04 USDC**. Send the `order`, `receipts`, and `invoice` fields from the [worked example](https://gptenv-x402-catalog.defcronyke.workers.dev/invoice-three-way-match/example). See [Agent402's routing terms](https://agent402.tools/sell).
 
 ## Book a team review
 
