@@ -226,3 +226,26 @@ test('storefront search ranks the matching service and preserves escaped queries
   const missing = await app.request(origin + '/?q=zzzznomatch');
   assert.match(await missing.text(),/No matching services/);
 });
+
+
+test('CSV preflight buyers can reach the offline kit from the field-count service', async () => {
+  const browserCheckoutScript = '/* test */';
+  const app = createApp(services, {browserCheckoutScript, commerceKitPath:'/commerce-kit'});
+  const search = await app.request(origin + '/?q=csv+preflight');
+  assert.match(await search.text(), /<ul><li><a href="\/delimited-record-shape">/);
+
+  for (const path of ['/delimited-record-shape', '/delimited-record-shape/buy?sample=1']) {
+    const response = await app.request(origin + path, {}, env);
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.match(html, /<a href="\/commerce-kit">Offline commerce QA kit<\/a>/);
+    assert.match(html, /49 USDC on Base/);
+    assert.match(html, /local checks for CSV date and price formats and inventory exports/);
+  }
+
+  const other = await app.request(origin + '/animation-exposure-sheet', {}, env);
+  assert.doesNotMatch(await other.text(), /Offline commerce QA kit/);
+  const noKit = createApp(services, {browserCheckoutScript});
+  const page = await noKit.request(origin + '/delimited-record-shape', {}, env);
+  assert.doesNotMatch(await page.text(), /Offline commerce QA kit/);
+});

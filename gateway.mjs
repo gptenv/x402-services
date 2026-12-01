@@ -121,7 +121,7 @@ function landing(c, title, content, headers = {}, status = 200) {
     + escapeHTML(title) + '</h1>' + content + '</main></html>', status, headers);
 }
 
-function checkout(c, service, paths, payTo, teamPilotLinks, receipt) {
+function checkout(c, service, paths, payTo, relatedOffers, receipt) {
   const endpoint = new URL(paths.paid, c.req.url).href;
   const example = new URL(paths.example, c.req.url).href;
   const sample = c.req.query('sample') === '1'
@@ -131,7 +131,7 @@ function checkout(c, service, paths, payTo, teamPilotLinks, receipt) {
     <p><a href="${paths.root}">Service details</a> · <a href="${paths.spec}">Request schema</a></p>
     <p><strong>0.04 USDC on Base</strong> for one request. Recipient <code>${payTo}</code>.</p>
     ${paidDeliveryLink(receipt)}
-    ${teamPilotLinks}
+    ${relatedOffers}
     <section id="buy-comparison" data-endpoint="${escapeHTML(endpoint)}" data-example="${escapeHTML(example)}"
       data-recipient="${payTo}" data-price="0.04" data-amount="40000">
       ${service.slug === 'invoice-three-way-match' ? `
@@ -450,6 +450,10 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
   for (const entry of entries) {
     const { service, paths, result, review } = entry;
     const teamPilotLinks = service.slug === 'invoice-three-way-match' ? invoicePilotLinks : '';
+    const offlineKitLink = service.slug === 'delimited-record-shape' && commerceKitPath
+      ? '<p>The '
+        + '<a href="' + escapeHTML(commerceKitPath) + '">Offline commerce QA kit</a> includes local checks for CSV date and price formats and inventory exports. The ZIP costs 49 USDC on Base.</p>'
+      : '';
     function logCheckout(c, stage) {
       logStorefront(c, 'gptenv_x402_browser_checkout', stage, service.slug);
     }
@@ -469,7 +473,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
         + (service.slug === 'invoice-three-way-match' ? ' · <a href="' + paths.root
           + '/buy#invoice-import">Prepare from spreadsheet rows</a>' : '') + '</p>' : '')
       + paidDeliveryLink(paidDeliveryURL(c, service, paths))
-      + teamPilotLinks
+      + teamPilotLinks + offlineKitLink
       + '<p>POST a JSON request to <code>' + paths.paid + '</code> with an x402 V2 client.</p>'
       + '<h2>Worked example</h2><h3>Request</h3><pre>'
       + escapeHTML(JSON.stringify(service.example, null, 2)) + '</pre><h3>Result</h3><pre>'
@@ -483,7 +487,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
         const payTo = address(c);
         if (!payTo) return c.text('Payment configuration unavailable.',503);
         logCheckout(c, 'page');
-        return checkout(c,service,paths,payTo,teamPilotLinks,paidDeliveryURL(c, service, paths));
+        return checkout(c,service,paths,payTo,teamPilotLinks + offlineKitLink,paidDeliveryURL(c, service, paths));
       });
     }
     app.get(paths.root + '/.well-known/x402', c => c.json({ x402Version:2,
