@@ -15,6 +15,7 @@
 - [x402mpp.sh](https://x402mpp.sh/api/) accepted all 106 exact URLs into its crawl queue. [Lumière PayCheck](https://lumierepaycheck.org/sellers/add) acknowledged 79 exact routes after the December 1 retry and read all 106 seller test requests. It returned busy for another 21. Six remain outside its documented 100-route intake cap for one domain. [the402](https://the402.dev/submit) published six URLs before rate limiting subsequent submissions.
 - [Market402](https://market402.com/optin.json) records six catalog routes and the five [Release and Data QA routes](https://release-data-qa.defcronyke.workers.dev/.well-known/x402) with synthetic POST samples for paid-probe opt-in. Paid qualification awaits appearance in the public Bazaar catalog.
 - [Agent Control](https://agent-control.net/directory/agent_204ac5a461f2af92c93cab24) lists the storefront in its free pay-per-call directory.
+- [TensorBlock MCP Index](https://github.com/TensorBlock/awesome-mcp-servers/issues/7554) has an open submission for the free MCP search and service-details tools.
 - [Index Agentica](https://github.com/Drudley/indexagentica/issues/71) has an open catalog submission with links to the free MCP and x402 discovery documents.
 - [Agent Bazaar bulk intake](https://github.com/SaylorInnovations/open-x402-bazaar/issues/11) received a request for all 106 endpoints after the automated intake returned an error. Publication is pending.
 - Participating search engines received the sitemap URLs through IndexNow. Check indexing separately.
