@@ -179,7 +179,7 @@ function createSearch(entries) {
   };
 }
 
-export function createApp(services, { facilitatorUrl = 'https://facilitator.payai.network', browserCheckoutScript, registerCatalogMcp, teamReviews = [] } = {}) {
+export function createApp(services, { facilitatorUrl = 'https://facilitator.payai.network', browserCheckoutScript, registerCatalogMcp, teamReviews = [], commerceKitPath } = {}) {
   const app = new Hono();
   const address = c => /^0x[0-9a-f]{40}$/i.test(c.env?.PAY_TO ?? '') ? c.env.PAY_TO : null;
   const absolute = (c, path) => new URL(path, c.req.url).href;
@@ -329,6 +329,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       '<p>Use a free worked example to check the input and output. A custom request costs 0.04 USDC on Base.</p>'
       + form + results
       + '<p><a href="/.well-known/x402">x402 catalog</a> · <a href="mailto:jeremy@jeremycarter.ca">Support</a>'
+      + (commerceKitPath ? ' · <a href="' + escapeHTML(commerceKitPath) + '">Offline commerce QA kit</a>' : '')
       + (reviewLinks ? ' · <a href="/team-reviews">Team reviews</a>' : '') + '</p>'
       + (registerCatalogMcp ? '<p>Connect to free MCP search and examples. <a href="' + escapeHTML(vscodeInstall)
         + '">Install in VS Code</a> · <a href="https://github.com/gptenv/x402-services#find-services-over-mcp">MCP setup for other clients</a></p>'
@@ -353,7 +354,8 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
   });
   app.get('/robots.txt', c => c.text('Sitemap: ' + absolute(c,'/sitemap.txt') + '\n'));
   app.get('/sitemap.txt', c => c.text(['/',...(reviewLinks ? ['/team-reviews'] : []),
-    ...(invoiceReview ? [invoiceReviewPath,invoiceReportPath] : []),...entries.map(entry=>entry.paths.root)].map(path=>absolute(c,path)).join('\n')+'\n'));
+    ...(invoiceReview ? [invoiceReviewPath,invoiceReportPath] : []),...(commerceKitPath ? [commerceKitPath] : []),
+    ...entries.map(entry=>entry.paths.root)].map(path=>absolute(c,path)).join('\n')+'\n'));
   app.get('/:proof{[a-f0-9]+\\.txt}', c => {
     const key=c.env?.INDEXNOW_KEY;
     if (!/^[a-f0-9]{32}$/.test(key??'') || c.req.param('proof')!==key+'.txt') return c.notFound();
@@ -367,6 +369,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     '- [Full x402 catalog](' + absolute(c,'/.well-known/x402') + ')',
     ...(registerCatalogMcp ? ['- [Free MCP directory](' + absolute(c, '/mcp') + ')'] : []),
     ...(reviewLinks ? ['- [Team reviews and escrow listings](' + absolute(c, '/team-reviews') + ')'] : []),
+    ...(commerceKitPath ? ['- [Offline commerce QA kit](' + absolute(c,commerceKitPath) + '): ZIP download for 49 USDC on Base.'] : []),
     '- [Full OpenAPI document](' + absolute(c,'/openapi.json') + ')',
     '',
     ...entries.map(({service,paths})=>'- ['+service.name+']('+absolute(c,paths.root)+'): '+service.description),

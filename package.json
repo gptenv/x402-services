@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "build:browser": "esbuild browser-buyer.mjs --bundle --platform=browser --format=esm --target=es2022 --minify --outfile=generated/browser-buyer.js"
+    "build:browser": "esbuild browser-buyer=browser-buyer.mjs commerce-kit-buyer=commerce-kit/browser-buyer.mjs --bundle --platform=browser --format=esm --target=es2022 --minify --outdir=generated"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",

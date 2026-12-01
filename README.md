@@ -86,6 +86,12 @@ For real input, replace the fixture with redacted JSON that matches the route's 
 
 The [team-review page](https://gptenv-x402-catalog.defcronyke.workers.dev/team-reviews) links six C$1,000 direct offers and their WURK escrow listings. The invoice reconciliation pilot covers one redacted batch and includes a reusable column mapping, a row-level exceptions report, and one rerun. [Direct booking](https://gptenv-x402-catalog.defcronyke.workers.dev/invoice-three-way-match/team-review) · [Sample report](https://gptenv-x402-catalog.defcronyke.workers.dev/invoice-three-way-match/team-review/example) · [WURK escrow](https://wurk.fun/store/358b55d0-f9ea-4bf3-b771-d9cbe928c481)
 
+## Download the offline commerce QA kit
+
+The kit contains Python 3.10+ checks for localized CSV imports and inventory exports, synthetic samples, a smoke test, and a sign-off worksheet. The [wallet checkout](https://gptenv-x402-catalog.defcronyke.workers.dev/commerce-kit) quotes **49 USDC on Base** before opening a wallet. After settlement it verifies the archive checksum and downloads the ZIP. The [WURK listing](https://wurk.fun/store/05126bad-2c6b-4b87-a717-69d2cf492bf2) offers the same kit for US$49 with order-chat delivery.
+
+x402 clients can use `GET /commerce-kit/v1/download`. An unsigned call returns HTTP 402. A settled call returns `application/zip`, `Payment-Response`, and `X-Content-SHA256`. The Worker verifies the bundled archive bytes from the private `KIT_ZIP_HEAD` and `KIT_ZIP_TAIL` bindings before quoting. If a download is interrupted, keep the settlement receipt and email support before paying again. [Download API](https://gptenv-x402-catalog.defcronyke.workers.dev/commerce-kit/openapi.json)
+
 ## Sponsor ongoing maintenance
 
 Support public schemas, examples, and service maintenance through GitHub Sponsors. [Sponsor gptenv](https://github.com/sponsors/gptenv) · [Sponsor Jeremy Carter](https://github.com/sponsors/defcron)

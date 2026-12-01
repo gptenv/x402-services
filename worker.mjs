@@ -4,9 +4,20 @@ import { services } from './catalog.mjs';
 import { registerCatalogMcp } from './catalog-mcp.mjs';
 import { teamReviews } from './team-reviews.mjs';
 import browserCheckoutScript from './generated/browser-buyer.js';
+import kitCheckoutScript from './generated/commerce-kit-buyer.js';
+import { createKitApp } from './commerce-kit/app.mjs';
 import server from './server.json';
 
-const app = createApp(services, { browserCheckoutScript, registerCatalogMcp, teamReviews });
+const kitPath = '/commerce-kit';
+const app = createApp(services, { browserCheckoutScript, registerCatalogMcp, teamReviews, commerceKitPath:kitPath });
 app.get('/.well-known/mcp.json', c => c.json(server));
 
-export default app;
+const kit = createKitApp({browserScript:kitCheckoutScript,prefix:kitPath});
+export default {
+  fetch(request, env, context) {
+    const path = new URL(request.url).pathname;
+    return path === kitPath || path.startsWith(kitPath + '/')
+      ? kit.fetch(request,env,context)
+      : app.fetch(request,env,context);
+  },
+};

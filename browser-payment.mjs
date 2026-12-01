@@ -32,7 +32,7 @@ export function verifyBrowserQuote(response, offer) {
   };
 }
 
-export async function signBrowserPayment(quote, provider) {
+export async function signBrowserPayment(quote, provider, spendCap) {
   if (typeof provider?.request !== 'function') throw new Error('Open this page in a browser with an Ethereum wallet extension.');
   const addresses = await provider.request({ method: 'eth_requestAccounts' });
   const [address] = Array.isArray(addresses) ? addresses : [];
@@ -42,7 +42,9 @@ export async function signBrowserPayment(quote, provider) {
   }
   const client = createWalletClient({ account: address, transport: custom(provider, { retryCount: 0 }) });
   const scheme = new ExactEvmScheme({ address, signTypedData: args => client.signTypedData(args) });
-  const payload = await new x402Client().register(network, scheme).createPaymentPayload(quote);
+  const payment = new x402Client().register(network, scheme);
+  if (spendCap !== undefined) payment.setSpendControls({maxAmountPerPayment:spendCap});
+  const payload = await payment.createPaymentPayload(quote);
   const expires = Number(payload.payload.authorization?.validBefore);
   if (!Number.isSafeInteger(expires) || expires <= Math.floor(Date.now() / 1000)) {
     throw new Error('The authorization expired before it could be sent. Request a fresh quote.');

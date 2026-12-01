@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import test from 'node:test';
+import { x402Client } from '@x402/core/client';
+import { decodePaymentRequiredHeader, decodePaymentResponseHeader, encodePaymentSignatureHeader } from '@x402/core/http';
+import { ExactEvmScheme } from '@x402/evm/exact/client';
+import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
+import { createKitApp } from './app.mjs';
+
+const endpoint = 'https://kit.test/commerce-kit/v1/download';
+const bytes = Buffer.from('PK\x05\x06' + '\0'.repeat(18), 'binary');
+const archiveDigest = createHash('sha256').update(bytes).digest('hex');
+const encoded = bytes.toString('base64');
+const env = {PAY_TO:'0x' + '1'.repeat(40), KIT_ZIP_HEAD:encoded.slice(0,12), KIT_ZIP_TAIL:encoded.slice(12)};
+
+test('kit quotes 49 USDC and delivers bytes only after settlement', async t => {
+  const buyer = privateKeyToAccount(generatePrivateKey());
+  const client = new x402Client().register('eip155:8453',new ExactEvmScheme(buyer))
+    .setSpendControls({maxAmountPerPayment:'$49'});
+  const app = createKitApp({archiveDigest,prefix:'/commerce-kit'});
+  const tx = '0x' + '9'.repeat(64);
+  let allowSettlement = false;
+  let attempts = 0;
+  t.mock.method(console,'info',()=>{});
+  t.mock.method(globalThis,'fetch',async (url,options) => {
+    const {pathname} = new URL(url);
+    if (pathname === '/supported') return Response.json({kinds:[{x402Version:2,scheme:'exact',network:'eip155:8453'}],extensions:[],signers:{}});
+    const {paymentRequirements} = JSON.parse(options.body);
+    assert.equal(paymentRequirements.payTo,env.PAY_TO);
+    assert.equal(paymentRequirements.amount,'49000000');
+    if (pathname === '/verify') return Response.json({isValid:true,payer:buyer.address});
+    assert.equal(pathname,'/settle');
+    attempts++;
+    return Response.json({success:allowSettlement,transaction:allowSettlement?tx:'',network:'eip155:8453',payer:buyer.address});
+  });
+  const bad = await app.fetch(new Request(endpoint),{...env,KIT_ZIP_HEAD:'bad'});
+  assert.equal(bad.status,503);
+  const unpaid = await app.fetch(new Request(endpoint),env);
+  assert.equal(unpaid.status,402);
+  assert.match(unpaid.headers.get('Content-Type'),/application\/json/);
+  assert.equal(unpaid.headers.has('Content-Disposition'),false);
+  const quote = decodePaymentRequiredHeader(unpaid.headers.get('Payment-Required'));
+  assert.equal(quote.accepts[0].amount,'49000000');
+  assert.equal(quote.extensions.bazaar.info.input.method,'GET');
+  const signedRequest = async (method = 'GET') => new Request(endpoint,{
+    method,headers:{'Payment-Signature':encodePaymentSignatureHeader(await client.createPaymentPayload(quote))},
+  });
+  assert.equal((await app.fetch(await signedRequest('HEAD'),env)).status,405);
+  assert.equal(attempts,0);
+  const refused = await app.fetch(await signedRequest(),env);
+  assert.equal(refused.status,402);
+  assert.equal(refused.headers.has('Content-Disposition'),false);
+  allowSettlement = true;
+  const paid = await app.fetch(await signedRequest(),env);
+  assert.equal(paid.status,200);
+  assert.equal(attempts,2);
+  assert.equal(paid.headers.get('Content-Type'),'application/zip');
+  assert.equal(paid.headers.get('X-Content-SHA256'),archiveDigest);
+  assert.equal(decodePaymentResponseHeader(paid.headers.get('Payment-Response')).transaction,tx);
+  assert.deepEqual(Buffer.from(await paid.arrayBuffer()),bytes);
+});
