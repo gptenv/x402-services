@@ -453,7 +453,8 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
         + '<p>MCP endpoint <code>' + escapeHTML(mcpEndpoint) + '</code></p>' : '')
       + sponsorLinks + '<ul>'
       + matches.map(({ service, paths }) => '<li><a href="' + paths.root + '">' + escapeHTML(service.name)
-        + '</a> — ' + escapeHTML(service.description) + '</li>').join('') + '</ul>',
+        + '</a> — ' + escapeHTML(service.description) + '</li>').join('') + '</ul>'
+      + (query ? '' : '<footer><a href="https://stunlist.com/" rel="noopener">Find this catalog on StunList</a></footer>'),
       query ? {'X-Robots-Tag':'noindex, follow'} : {});
   });
   const publishCatalog = async c => {
