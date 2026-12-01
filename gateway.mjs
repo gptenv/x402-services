@@ -244,7 +244,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     app.use(path, publicReadCors);
   }
 
-  registerCatalogMcp?.(app, entries, descriptor, search);
+  registerCatalogMcp?.(app, entries, descriptor, search, commerceKitPath);
   app.get('/health', c => c.json({ status:'ok', services:entries.length }));
   if (browserCheckoutScript) {
     app.get('/assets/browser-buyer.js', c => c.body(browserCheckoutScript, 200, {

@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { bodyLimit } from 'hono/body-limit';
 import { z } from 'zod';
+import { kitOffer } from './commerce-kit/app.mjs';
 
 const annotations = { readOnlyHint: true, openWorldHint: false };
 const asResult = data => ({
@@ -9,7 +10,7 @@ const asResult = data => ({
   content: [{ type: 'text', text: JSON.stringify(data) }],
 });
 
-export function registerCatalogMcp(app, entries, describe, search) {
+export function registerCatalogMcp(app, entries, describe, search, commerceKitPath) {
   const bySlug = new Map(entries.map(entry => [entry.service.slug, entry]));
 
   function summary(c, entry) {
@@ -25,7 +26,8 @@ export function registerCatalogMcp(app, entries, describe, search) {
 
   app.post('/mcp', bodyLimit({ maxSize: 16384 }), async c => {
     const server = new McpServer({ name: 'gptenv-x402-catalog', version: '1.0.0' }, {
-      instructions: 'Search and inspect the free service directory. To buy a custom result, use the returned x402 POST endpoint or browser checkout URL.',
+      instructions: 'Search and inspect the free service directory. To buy a custom result, use the returned x402 POST endpoint or browser checkout URL.'
+        + (commerceKitPath ? ' Use get_commerce_kit for the separate fixed-price ZIP download.' : ''),
     });
     server.registerTool('find_services', {
       description: 'Find paid services by task, service name, or category. Search is free.',
@@ -55,6 +57,24 @@ export function registerCatalogMcp(app, entries, describe, search) {
         example: { request: entry.service.example, result: entry.result },
       });
     });
+
+    if (commerceKitPath) {
+      server.registerTool('get_commerce_kit', {
+        description: 'Get the offline commerce QA kit’s price, ZIP checksum, purchase links and x402 download method. This tool is free and does not request a payment.',
+        annotations,
+        inputSchema: {},
+      }, () => {
+        const checkout = new URL(commerceKitPath, c.req.url).href;
+        return asResult({
+          name: kitOffer.name, description: kitOffer.description, filename: kitOffer.filename, sha256: kitOffer.digest,
+          method: 'GET', endpoint: checkout + '/v1/download', checkout_url: checkout,
+          price_usdc: kitOffer.price, network: kitOffer.network, asset: kitOffer.asset, amount: kitOffer.amount,
+          pay_to: /^0x[0-9a-f]{40}$/i.test(c.env?.PAY_TO ?? '') ? c.env.PAY_TO : null,
+          openapi_url: checkout + '/openapi.json', escrow_url: kitOffer.escrow,
+          delivery: 'The paid response is a ZIP. Verify its checksum and retain the settlement receipt.',
+        });
+      });
+    }
 
     const transport = new WebStandardStreamableHTTPServerTransport({
       sessionIdGenerator: undefined,

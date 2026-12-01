@@ -16,6 +16,7 @@ const digest = '62d510349b19a2cb46e023ba676d37672d4e9a01cd6b03457e67d058f4f54687
 const description = 'Download offline Python checks for CSV locale normalization and inventory reconciliation, with synthetic examples and a sign-off worksheet.';
 const escrow = 'https://wurk.fun/store/05126bad-2c6b-4b87-a717-69d2cf492bf2';
 const support = 'mailto:jeremy@jeremycarter.ca';
+export const kitOffer = Object.freeze({name, description, filename, network, amount, price, asset, digest, escrow});
 const security = {
   'Cache-Control': 'no-store',
   'X-Content-Type-Options': 'nosniff',

@@ -30,3 +30,7 @@ HTTP 402 is the expected response for a valid unpaid quote. The command preserve
 Use the returned browser checkout or the published [AgentCash workflow](https://github.com/gptenv/x402-services#agentcash-cli) with an existing funded wallet. Require the buyer's authorization before signing or sending payment. Use one request with exact Base USDC terms and a 0.04 USDC cap. Preserve the quote's `resource` and Bazaar discovery extension when using a custom x402 V2 client.
 
 Save the `Payment-Response` receipt and return the service result. If the response is lost or payment is uncertain, reconcile the wallet or receipt before attempting another payment.
+
+## Find the offline commerce QA download
+
+Call the free MCP tool `get_commerce_kit` when the user needs reusable local CSV and inventory checks. It returns the ZIP’s checksum, checkout URL, and exact x402 GET endpoint. The kit costs **49 USDC on Base**. Show the price and purchase options first, and obtain authorization for the whole amount before buying. Save the ZIP and receipt, then verify the file checksum. The [WURK listing](https://wurk.fun/store/05126bad-2c6b-4b87-a717-69d2cf492bf2) also offers delivery through order chat.

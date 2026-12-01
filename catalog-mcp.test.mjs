@@ -12,7 +12,8 @@ const slug = 'invoice-three-way-match';
 const env = { PAY_TO: '0x' + '1'.repeat(40) };
 
 test('MCP clients can discover services and inspect the canonical example without payment', async () => {
-  const app = createApp(services, { browserCheckoutScript: '/* test */', registerCatalogMcp, teamReviews });
+  const app = createApp(services, { browserCheckoutScript: '/* test */', registerCatalogMcp, teamReviews,
+    commerceKitPath: '/commerce-kit' });
   const client = new Client({ name: 'catalog-test', version: '1.0.0' });
   const transport = new StreamableHTTPClientTransport(new URL('/mcp', origin), {
     fetch: (input, init) => app.fetch(new Request(input, init), env),
@@ -21,8 +22,14 @@ test('MCP clients can discover services and inspect the canonical example withou
   await client.connect(transport);
   try {
     const { tools } = await client.listTools();
-    assert.deepEqual(tools.map(tool => tool.name), ['find_services', 'get_service']);
+    assert.deepEqual(tools.map(tool => tool.name), ['find_services', 'get_service', 'get_commerce_kit']);
     assert(tools.every(tool => tool.annotations.readOnlyHint));
+    const kit = await client.callTool({name:'get_commerce_kit',arguments:{}});
+    assert.equal(kit.structuredContent.price_usdc,'49.00');
+    assert.equal(kit.structuredContent.method,'GET');
+    assert.equal(kit.structuredContent.endpoint,origin + '/commerce-kit/v1/download');
+    assert.equal(kit.structuredContent.pay_to,env.PAY_TO);
+    assert.match(kit.structuredContent.sha256,/^[a-f0-9]{64}$/);
 
     const search = await client.callTool({ name: 'find_services', arguments: { query: 'invoice purchase order', limit: 3 } });
     assert.equal(search.structuredContent.services[0].slug, slug);
