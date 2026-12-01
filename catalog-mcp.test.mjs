@@ -88,8 +88,16 @@ test('MCP clients can discover services and inspect the canonical example withou
       assert.deepEqual(match.structuredContent.team_review, {
         title: review.title, scope: review.scope, url: review.details, price_cad: 1000, escrow_url: review.escrow,
       });
-      const page = await app.request(origin + '/' + review.catalogSlug, {}, env);
-      assert((await page.text()).includes('href="' + review.details + '"'));
+      for (const suffix of ['', '/buy?sample=1']) {
+        const page = await app.request(origin + '/' + review.catalogSlug + suffix, {}, env);
+        assert.equal(page.status, 200);
+        const html = await page.text();
+        const request = html.search(/<h2>Worked example|id="comparison-request"/);
+        for (const url of [review.details, review.escrow]) {
+          const button = html.indexOf('href="' + url + '"');
+          assert.ok(button >= 0 && button < request, review.title + ' ' + suffix + ' ' + url);
+        }
+      }
     }
 
     const missing = await client.callTool({ name: 'get_service', arguments: { slug: 'missing' } });

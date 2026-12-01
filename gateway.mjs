@@ -452,7 +452,11 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
 
   for (const entry of entries) {
     const { service, paths, result, review } = entry;
-    const teamPilotLinks = service.slug === 'invoice-three-way-match' ? invoicePilotLinks : '';
+    const teamPilotLinks = service.slug === 'invoice-three-way-match' ? invoicePilotLinks
+      : review ? '<section><h2>Related team review</h2><p>' + escapeHTML(review.scope)
+        + '</p><p><a href="' + escapeHTML(review.details) + '">' + escapeHTML(review.title)
+        + '</a> (C$1,000 direct) · <a href="' + escapeHTML(review.escrow)
+        + '">View WURK’s USDC escrow quote</a></p></section>' : '';
     const offlineKitLink = service.slug === 'delimited-record-shape' && commerceKitPath
       ? '<p>The '
         + '<a href="' + escapeHTML(commerceKitPath) + '">Offline commerce QA kit</a> includes local checks for CSV date and price formats and inventory exports. The ZIP costs 49 USDC on Base.</p>'
@@ -480,10 +484,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       + '<p>POST a JSON request to <code>' + paths.paid + '</code> with an x402 V2 client.</p>'
       + '<h2>Worked example</h2><h3>Request</h3><pre>'
       + escapeHTML(JSON.stringify(service.example, null, 2)) + '</pre><h3>Result</h3><pre>'
-      + escapeHTML(JSON.stringify(result, null, 2)) + '</pre>'
-      + (review && !teamPilotLinks ? '<section><h2>Related team review</h2><p>' + escapeHTML(review.scope)
-        + '</p><p><a href="' + escapeHTML(review.details) + '">' + escapeHTML(review.title)
-        + '</a> · C$1,000</p></section>' : '') + sponsorLinks));
+      + escapeHTML(JSON.stringify(result, null, 2)) + '</pre>' + sponsorLinks));
     app.get(paths.example, logVisit('example', service.slug), c => c.json({ request:service.example, result }));
     if (browserCheckoutScript) {
       app.get(paths.root+'/buy', c => {
