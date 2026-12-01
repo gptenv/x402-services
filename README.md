@@ -74,6 +74,15 @@ Invoice Three-Way Match can prepare request JSON from tab-separated spreadsheet 
 
 Delimited Record Shape can prepare a check from pasted CSV, TSV, or semicolon-delimited text. Choose the delimiter and optionally set the expected field count. **Prepare request JSON** runs in your browser. When you choose **Check price**, the browser sends the resulting request unsigned. [CSV and TSV preparation](https://gptenv-x402-catalog.defcronyke.workers.dev/delimited-record-shape/buy#delimited-import) [Free n8n workflow](https://github.com/gptenv/delimited-record-shape/releases/tag/n8n-preview-v1).
 
+### n8n workflow previews
+
+Import either workflow to see a worked result and verify the live price before you buy a custom check.
+
+- [Invoice Three-Way Match workflow](https://github.com/gptenv/invoice-three-way-match/releases/download/n8n-invoice-preview-v1/preview-invoice-three-way-match.json) shows discrepancies between an order, receipt, and invoice.
+- [Delimited Record Shape workflow](https://github.com/gptenv/delimited-record-shape/releases/download/n8n-preview-v1/preview-delimited-record-shape.json) shows inconsistent field counts in a CSV example.
+
+In n8n, choose **Import from File**, select the downloaded JSON, and run the workflow. The samples use synthetic data and request unsigned quotes at **0.04 USDC on Base**. The workflow output links to the browser checkout for a custom check.
+
 ### AgentCash CLI
 
 Discover the catalog from its OpenAPI document.
