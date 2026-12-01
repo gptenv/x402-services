@@ -53,6 +53,14 @@ test('MCP clients can discover services and inspect the canonical example withou
     const discovery = await (await app.request(origin + '/.well-known/x402', {}, env)).json();
     assert.equal(discovery.resources.find(item => item.url === service.endpoint).http_paid_verification_url, receipt.href);
     assert.equal(discovery.resources.find(item => item.url.includes('/animation-exposure-sheet/')).http_paid_verification_url, undefined);
+    const delimitedSlug = 'delimited-record-shape';
+    const delimited = (await client.callTool({ name: 'get_service', arguments: { slug: delimitedSlug } })).structuredContent;
+    const delimitedReceipt = new URL(receipt.origin + receipt.pathname);
+    delimitedReceipt.searchParams.set('id', 'rcpt_d112fe6dd6b54f1b99b2');
+    delimitedReceipt.searchParams.set('url', origin + '/' + delimitedSlug + '/v1/check');
+    assert.equal(delimited.http_paid_verification_url, delimitedReceipt.href);
+    assert.equal(discovery.resources.find(item => item.url === delimited.endpoint).http_paid_verification_url,
+      delimitedReceipt.href);
     assert.deepEqual(service.example.request, expected.example);
     assert.deepEqual(service.example.result, expected.expected);
     assert.equal(service.team_review.price_cad, 1000);

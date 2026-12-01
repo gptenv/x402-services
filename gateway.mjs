@@ -23,6 +23,7 @@ const paycheckTestPriority = [
 const paidDeliveryReceipts = new Map([
   ['invoice-three-way-match', 'rcpt_ba7517b34d544ed6a20c'],
   ['archive-custody-replay', 'rcpt_9af5a0b13af64f42bed9'],
+  ['delimited-record-shape', 'rcpt_d112fe6dd6b54f1b99b2'],
 ]);
 const paidDeliveryOrigin = 'https://gptenv-x402-catalog.defcronyke.workers.dev';
 
