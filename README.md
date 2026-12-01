@@ -7,9 +7,13 @@
 ## Marketplace discovery
 
 - [x402scan](https://www.x402scan.com/server/70ac3508-8be5-4da6-8f53-ddba1cfc1233) and [Agent402](https://agent402.tools/api/index?seller=https%3A%2F%2Fgptenv-x402-catalog.defcronyke.workers.dev) expose all 106 paid URLs.
-- [Wever Agent Directory](https://weverlabs.com/directory/) lists the storefront as one catalog of services.
+- [Wever Agent Directory](https://weverlabs.com/directory/) lists the storefront and its free MCP search endpoint.
 - [x402mpp.sh](https://x402mpp.sh/api/) accepted all 106 exact URLs into its crawl queue. [Lumière PayCheck](https://lumierepaycheck.org/sellers/add) queued 53 URLs and read all 106 seller test requests. Its queue was busy for the remaining 53. [the402](https://the402.dev/submit) published six URLs before rate limiting subsequent submissions.
 - Participating search engines received the sitemap URLs through IndexNow. Check indexing separately.
+
+## Find services over MCP
+
+Connect an MCP client over Streamable HTTP to `https://gptenv-x402-catalog.defcronyke.workers.dev/mcp`. Use `find_services` to search by task, then `get_service` with a returned slug to read a worked example, request schema, and purchase links. Both tools are free and read-only.
 
 ## Buy a comparison
 
@@ -19,7 +23,7 @@ For a browser wallet, choose **Pay with a browser wallet** on the service page. 
 
 ## Develop and verify
 
-Use Node.js 22 or later. Run npm ci, node build-catalog.mjs, and node --test gateway.test.mjs. Each module supplies its own schema, pure operation, and expected worked result. The tests cover the worked results, unsigned quotes, invalid request handling, and a signed call using a simulated facilitator. The production Worker keeps the existing Base payout recipient in the PAY_TO binding. The endpoint constructor contains no wallet key.
+Use Node.js 22 or later. Run npm ci, node build-catalog.mjs, and node --test gateway.test.mjs browser-payment.test.mjs catalog-mcp.test.mjs. Each module supplies its own schema, pure operation, and expected worked result. The tests cover the worked results, unsigned quotes, invalid request handling, and a signed call using a simulated facilitator. The production Worker keeps the existing Base payout recipient in the PAY_TO binding. The endpoint constructor contains no wallet key.
 
 Run node check-live.mjs to verify every deployed example, OpenAPI operation, and unsigned payment quote. The check compares the exact price, token, chain, and recipient with the existing Release and Data QA catalog. It sends no signed calls.
 

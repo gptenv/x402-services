@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.gptenv/x402-services",
+  "title": "gptenv x402 Service Catalog",
+  "description": "Search 106 x402 APIs for free. Browse input schemas, worked examples, and 0.04 USDC checkout links.",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/gptenv/x402-services",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://gptenv-x402-catalog.defcronyke.workers.dev/mcp"
+    }
+  ]
+}

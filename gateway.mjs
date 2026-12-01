@@ -55,7 +55,7 @@ const pathsFor = slug => ({
   spec: '/' + slug + '/openapi.json',
 });
 
-export function createApp(services, { facilitatorUrl = 'https://facilitator.payai.network', browserCheckoutScript } = {}) {
+export function createApp(services, { facilitatorUrl = 'https://facilitator.payai.network', browserCheckoutScript, registerCatalogMcp } = {}) {
   const app = new Hono();
   const address = c => /^0x[0-9a-f]{40}$/i.test(c.env?.PAY_TO ?? '') ? c.env.PAY_TO : null;
   const absolute = (c, path) => new URL(path, c.req.url).href;
@@ -111,6 +111,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     }}])),
   });
 
+  registerCatalogMcp?.(app, entries, descriptor);
   app.get('/health', c => c.json({ status:'ok', services:entries.length }));
   if (browserCheckoutScript) {
     app.get('/assets/browser-buyer.js', c => c.body(browserCheckoutScript, 200, {
@@ -120,7 +121,8 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
   }
   app.get('/', c => landing(c, 'gptenv x402 services',
     '<p>Use a free worked example to check the input and output. A custom request costs 0.04 USDC on Base.</p>'
-      + '<p><a href="/.well-known/x402">x402 catalog</a> · <a href="mailto:jeremy@jeremycarter.ca">Support</a></p><ul>'
+      + '<p><a href="/.well-known/x402">x402 catalog</a> · <a href="mailto:jeremy@jeremycarter.ca">Support</a></p>'
+      + (registerCatalogMcp ? '<p>Free MCP search and examples at <code>' + escapeHTML(absolute(c, '/mcp')) + '</code>.</p>' : '') + '<ul>'
       + entries.map(({ service, paths }) => '<li><a href="' + paths.root + '">' + escapeHTML(service.name)
         + '</a> — ' + escapeHTML(service.description) + '</li>').join('') + '</ul>'));
   const publishCatalog = c => c.json({ x402Version:2, name:'gptenv x402 services',
@@ -148,6 +150,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     '> Each custom call costs 0.04 USDC on Base. Use the worked example to check the request and result before approving payment.',
     '',
     '- [Full x402 catalog](' + absolute(c,'/.well-known/x402') + ')',
+    ...(registerCatalogMcp ? ['- [Free MCP directory](' + absolute(c, '/mcp') + ')'] : []),
     '- [Full OpenAPI document](' + absolute(c,'/openapi.json') + ')',
     '',
     ...entries.map(({service,paths})=>'- ['+service.name+']('+absolute(c,paths.root)+'): '+service.description),
