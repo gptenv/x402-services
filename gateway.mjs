@@ -221,6 +221,9 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
   const absolute = (c, path) => new URL(path, c.req.url).href;
   const reviewsByService = new Map(teamReviews.filter(review => review.catalogSlug)
     .map(review => [review.catalogSlug, review]));
+  const describeReview = review => ({
+    title: review.title, scope: review.scope, url: review.details, price_cad: 1000, escrow_url: review.escrow,
+  });
   const entries = services.map(service => {
     const paths = pathsFor(service.slug);
     const input = z.toJSONSchema(service.schema);
@@ -256,9 +259,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       example_url: absolute(c, paths.example),
       openapi_url: absolute(c, paths.spec),
       ...(browserCheckoutScript && { checkout_url:absolute(c, paths.root+'/buy') }),
-      ...(review && { team_review:{
-        title:review.title, scope:review.scope, url:review.details, price_cad:1000, escrow_url:review.escrow,
-      } }),
+      ...(review && { team_review: describeReview(review) }),
       ...(receipt && { http_paid_verification_url:receipt }),
       repository: 'https://github.com/gptenv/' + service.slug,
       probe_body: service.example,
@@ -286,7 +287,10 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     app.use(path, publicReadCors);
   }
 
-  registerCatalogMcp?.(app, entries, descriptor, search, commerceKitPath);
+  registerCatalogMcp?.(app, entries, descriptor, search, commerceKitPath,
+    teamReviews.map(review => ({
+      ...describeReview(review), ...(review.catalogSlug && { catalog_slug: review.catalogSlug }),
+    })));
   app.get('/health', c => c.json({ status:'ok', services:entries.length }));
   if (browserCheckoutScript) {
     app.get('/assets/browser-buyer.js', c => c.body(browserCheckoutScript, 200, {

@@ -10,7 +10,7 @@ const asResult = data => ({
   content: [{ type: 'text', text: JSON.stringify(data) }],
 });
 
-export function registerCatalogMcp(app, entries, describe, search, commerceKitPath) {
+export function registerCatalogMcp(app, entries, describe, search, commerceKitPath, teamReviews = []) {
   const bySlug = new Map(entries.map(entry => [entry.service.slug, entry]));
 
   function summary(c, entry) {
@@ -28,7 +28,8 @@ export function registerCatalogMcp(app, entries, describe, search, commerceKitPa
   app.post('/mcp', bodyLimit({ maxSize: 16384 }), async c => {
     const server = new McpServer({ name: 'gptenv-x402-catalog', version: '1.0.0' }, {
       instructions: 'Search and inspect the free service directory. To buy a custom result, use the returned x402 POST endpoint or browser checkout URL.'
-        + (commerceKitPath ? ' Use get_commerce_kit for the separate fixed-price ZIP download.' : ''),
+        + (commerceKitPath ? ' Use get_commerce_kit for the separate fixed-price ZIP download.' : '')
+        + (teamReviews.length ? ' Use list_team_reviews for fixed-scope reviews and booking links.' : ''),
     });
     server.registerTool('find_services', {
       description: 'Find paid services by task, service name, or category. Search is free.',
@@ -75,6 +76,17 @@ export function registerCatalogMcp(app, entries, describe, search, commerceKitPa
           delivery: 'The paid response is a ZIP. Verify its checksum and retain the settlement receipt.',
         });
       });
+    }
+
+    if (teamReviews.length) {
+      server.registerTool('list_team_reviews', {
+        description: 'List fixed-scope team reviews, direct CAD prices, booking details, and links to current USDC escrow quotes. This tool is free.',
+        annotations,
+        inputSchema: {},
+      }, () => asResult({
+        reviews_url: new URL('/team-reviews', c.req.url).href,
+        reviews: teamReviews,
+      }));
     }
 
     const transport = new WebStandardStreamableHTTPServerTransport({

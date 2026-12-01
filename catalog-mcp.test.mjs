@@ -22,7 +22,7 @@ test('MCP clients can discover services and inspect the canonical example withou
   await client.connect(transport);
   try {
     const { tools } = await client.listTools();
-    assert.deepEqual(tools.map(tool => tool.name), ['find_services', 'get_service', 'get_commerce_kit']);
+    assert.deepEqual(tools.map(tool => tool.name), ['find_services', 'get_service', 'get_commerce_kit', 'list_team_reviews']);
     assert(tools.every(tool => tool.annotations.readOnlyHint));
     const kit = await client.callTool({name:'get_commerce_kit',arguments:{}});
     assert.equal(kit.structuredContent.price_usdc,'49.00');
@@ -31,6 +31,13 @@ test('MCP clients can discover services and inspect the canonical example withou
     assert.equal(kit.structuredContent.endpoint,origin + '/commerce-kit/v1/download');
     assert.equal(kit.structuredContent.pay_to,env.PAY_TO);
     assert.match(kit.structuredContent.sha256,/^[a-f0-9]{64}$/);
+
+    const reviews = await client.callTool({ name: 'list_team_reviews', arguments: {} });
+    assert.equal(reviews.structuredContent.reviews_url, origin + '/team-reviews');
+    assert.deepEqual(reviews.structuredContent.reviews, teamReviews.map(review => ({
+      ...(review.catalogSlug && { catalog_slug: review.catalogSlug }), title: review.title, scope: review.scope,
+      url: review.details, price_cad: 1000, escrow_url: review.escrow,
+    })));
 
     const search = await client.callTool({ name: 'find_services', arguments: { query: 'invoice purchase order', limit: 3 } });
     assert.equal(search.structuredContent.services[0].slug, slug);

@@ -7,7 +7,7 @@
 ## Marketplace discovery
 
 - [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.gptenv%2Fx402-services/versions/1.0.0) and [MCP Server Spot](https://www.mcpserverspot.com/servers/gptenv-x402-service-catalog) list the free MCP search endpoint. [MCP Servers](https://mcpservers.org/submit) and [MCP.Directory](https://mcp.directory/submit) accepted the catalog for review. MCP.Directory also accepted the [buyer skill](skills/gptenv-x402-checks/SKILL.md) for review.
-- [MCP Lantern](https://mcplantern.com/server/sub_cf692e5596e7) and [mcp.tc](https://mcp.tc/i/gptenv-x402-service-catalog) list the catalog's direct MCP endpoint, three free tools, and current health.
+- [MCP Lantern](https://mcplantern.com/server/sub_cf692e5596e7) and [mcp.tc](https://mcp.tc/i/gptenv-x402-service-catalog) list the catalog's direct MCP endpoint and health.
 - [AllMCPs](https://allmcps.com/docs/api) accepted the free MCP catalog submission as `gptenv-x402-service-catalog` on December 1, 2026. The contact email is confirmed and the listing is pending review.
 - [API Tracker](https://apitracker.io/submit) accepted the REST API catalog and public OpenAPI document for editorial review on December 1, 2026 after email confirmation.
 - [x402scan](https://www.x402scan.com/server/70ac3508-8be5-4da6-8f53-ddba1cfc1233) exposes all 106 paid checks. [Agent402](https://agent402.tools/api/index?seller=gptenv-x402-catalog.defcronyke.workers.dev) exposes all 106 checks and the 49 USDC kit download. Buyers can pay the download endpoint directly. Agent402's automatic purchase router reports that the seller still needs to meet its settlement threshold.
@@ -42,6 +42,8 @@ Search the storefront by task, service name, or category. Open a result to see i
 ## Find services over MCP
 
 Connect an MCP client over Streamable HTTP to `https://gptenv-x402-catalog.defcronyke.workers.dev/mcp`. Use `find_services` to search by task, then `get_service` with a returned slug to read a worked example, request schema, and purchase links. Both tools are free and read-only.
+
+Call `list_team_reviews` for six fixed-scope offers, their C$1,000 direct prices, and links to the current USDC escrow quotes. Discovery is free. The booking pages explain the scope, delivery, and payment terms.
 
 The [storefront](https://gptenv-x402-catalog.defcronyke.workers.dev/) has a one-click VS Code install link. For the Codex CLI, run:
 
