@@ -102,7 +102,11 @@ export function createKitApp({browserScript, facilitatorUrl = 'https://facilitat
       <style>body{max-width:45rem;margin:3rem auto;padding:0 1rem;color:#17312a;background:#f4f8f5;font:1rem/1.55 system-ui}a{color:#075c47}h1{line-height:1.15}button{min-height:44px;padding:.5rem;font:inherit}</style>
       <main><h1>${name}</h1><p>${description}</p>
       <ul><li>Check matching en-US and de-DE CSV inputs.</li><li>Compare normalized inventory exports and review added, missing, duplicate, or changed rows.</li><li>Run the included smoke check with Python 3.10 or later.</li></ul>
-      <p><a href="https://extension-release-review.defcronyke.workers.dev/#commerce-qa">View public sample reports</a>.</p>
+      <details id="sample-reports">
+        <summary>See what the checks report</summary>
+        <p>Both synthetic locale files normalize item <code>001</code> to the same date <code>2026-03-04</code> and unit price <code>1250.50</code>, with no validation errors.</p>
+        <p>The synthetic inventory export reports one missing event, one unexpected event, one changed event, and one duplicate target row. For event <code>evt-03</code>, the location changed from <code>VAN</code> to <code>TOR</code> and the quantity delta changed from <code>10</code> to <code>8</code>.</p>
+      </details>
       <p><strong>49 USDC on Base</strong> for an immediate ZIP download.</p>${checkout}
       <p><a href="${escrow}">Order on WURK for US$49 with chat delivery</a> · <a href="${openapiPath}">API instructions</a> · <a href="${support}">Support</a></p></main></html>`, 200, security);
   });
