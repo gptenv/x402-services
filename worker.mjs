@@ -9,10 +9,11 @@ import { createKitApp } from './commerce-kit/app.mjs';
 import server from './server.json';
 
 const kitPath = '/commerce-kit';
-const app = createApp(services, { browserCheckoutScript, registerCatalogMcp, teamReviews, commerceKitPath:kitPath });
+const kit = createKitApp({browserScript:kitCheckoutScript,prefix:kitPath});
+const app = createApp(services, { browserCheckoutScript, registerCatalogMcp, teamReviews,
+  commerceKitPath: kitPath, describeCommerceKit: kit.describe });
 app.get('/.well-known/mcp.json', c => c.json(server));
 
-const kit = createKitApp({browserScript:kitCheckoutScript,prefix:kitPath});
 export default {
   fetch(request, env, context) {
     const path = new URL(request.url).pathname;

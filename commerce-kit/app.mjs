@@ -62,6 +62,29 @@ export function createKitApp({browserScript, facilitatorUrl = 'https://facilitat
     return handler;
   }
 
+  const operation = {get:{
+    summary:'Download the Offline Commerce Cutover QA Kit ZIP', operationId:'downloadCommerceKit',
+    'x-payment-info':{protocols:[{x402:{}}],price:{mode:'fixed',currency:'USD',amount:price}},
+    responses:{
+      200:{description:'Paid ZIP download',content:{'application/zip':{schema:{type:'string',format:'binary'}}}},
+      402:{description:'Unsigned x402 payment quote'},
+      503:{description:'Kit or payment configuration unavailable'},
+    },
+  }};
+  async function describe(requestUrl, env) {
+    const recipient = payAddress(env);
+    if (!recipient || !await getArchive(env)) return null;
+    return {
+      path, operation,
+      resource:{
+        url:new URL(path,requestUrl).href, method:'GET', description, mimeType:'application/zip',
+        price_usdc:price, network,
+        accepts:[{scheme:'exact',network,asset,amount,payTo:recipient}],
+        checkout_url:new URL(root,requestUrl).href, openapi_url:new URL(openapiPath,requestUrl).href,
+      },
+    };
+  }
+
   app.get(root, async c => {
     const recipient = payAddress(c.env);
     const ready = Boolean(recipient && await getArchive(c.env) && browserScript);
@@ -92,23 +115,12 @@ export function createKitApp({browserScript, facilitatorUrl = 'https://facilitat
   app.get(openapiPath, c => c.json({
     openapi:'3.1.0', info:{title:name, version:'1.0.0', description},
     servers:[{url:new URL(c.req.url).origin}],
-    paths:{[path]:{get:{summary:'Download the QA kit ZIP', operationId:'downloadCommerceKit',
-      'x-payment-info':{protocol:'x402', price:{amount:price,currency:'USDC'}, network, payTo:payAddress(c.env)},
-      responses:{
-        200:{description:'Paid ZIP download',content:{'application/zip':{schema:{type:'string',format:'binary'}}}},
-        402:{description:'Unsigned x402 payment quote'},
-        503:{description:'Kit or payment configuration unavailable'},
-      },
-    }}},
+    paths:{[path]:operation},
   }, 200, security));
   app.get(prefix + '/.well-known/x402', async c => {
-    const recipient = payAddress(c.env);
-    if (!recipient || !await getArchive(c.env)) return c.json({error:'Checkout unavailable.'}, 503, security);
-    return c.json({x402Version:2,name,resources:[{
-      url:new URL(path,c.req.url).href, method:'GET', description, mimeType:'application/zip',
-      accepts:[{scheme:'exact',network,asset,amount,payTo:recipient}],
-      checkout_url:new URL(root,c.req.url).href,
-    }]}, 200, security);
+    const kit = await describe(c.req.url,c.env);
+    if (!kit) return c.json({error:'Checkout unavailable.'}, 503, security);
+    return c.json({x402Version:2,name,resources:[kit.resource]}, 200, security);
   });
 
   app.use(path, cors({allowMethods:['GET'],allowHeaders:['Payment-Signature'],
@@ -140,7 +152,7 @@ export function createKitApp({browserScript, facilitatorUrl = 'https://facilitat
     'X-Content-SHA256':archiveDigest,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff',
   }));
 
-  return {fetch(request,env,context) {
+  return {describe,fetch(request,env,context) {
     if (request.method === 'HEAD' && new URL(request.url).pathname === path) {
       return new Response(null,{status:405,headers:{Allow:'GET','Cache-Control':'no-store'}});
     }

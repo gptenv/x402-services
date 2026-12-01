@@ -23,14 +23,28 @@ const [old,catalog,api,declaration] = await Promise.all([
 const addresses = new Set(old.resources.flatMap(route=>route.accepts.map(offer=>offer.payTo.toLowerCase())));
 assert.equal(addresses.size,1);
 const recipient = [...addresses][0];
-assert.equal(catalog.resources.length,services.length);
-assert.equal(Object.keys(api.paths).length,services.length);
+assert.equal(catalog.resources.length,services.length+1);
+assert.equal(Object.keys(api.paths).length,services.length+1);
 assert.equal(Object.keys(declaration.requests).length,services.length);
 assert(declaration.tests['/invoice-three-way-match/v1/check']?.length === 1);
 assert(Buffer.byteLength(JSON.stringify(declaration)) <= 48_000);
 assert.deepEqual(declaration.payTo.map(value=>value.toLowerCase()),[recipient]);
 const resources = new Map(catalog.resources.map(item=>[item.url,item]));
-assert.equal(resources.size,services.length);
+assert.equal(resources.size,services.length+1);
+const downloadPath = '/commerce-kit/v1/download';
+const kit = resources.get(host+downloadPath);
+assert.equal(kit.method,'GET');
+assert.equal(kit.price_usdc,'49.00');
+assert.equal(api.paths[downloadPath].get['x-payment-info'].price.amount,'49.00');
+const [kitResponse,kitQuote] = await request(kit.url);
+assert.equal(kitResponse.status,402);
+assert.equal(kitResponse.headers.has('Content-Disposition'),false);
+assert.equal(kitResponse.headers.has('Payment-Required'),true);
+assert.equal(kitQuote.resource.url,kit.url);
+assert.equal(kitQuote.accepts.length,1);
+const [kitOffer] = kitQuote.accepts;
+assert.deepEqual([kitOffer.network,kitOffer.amount,kitOffer.asset.toLowerCase(),kitOffer.payTo.toLowerCase()],
+  ['eip155:8453','49000000',usdc,recipient]);
 
 for (let index=0;index<services.length;index+=5) {
   await Promise.all(services.slice(index,index+5).map(async service=>{
@@ -75,4 +89,5 @@ for (let index=0;index<services.length;index+=5) {
   }));
 }
 console.log(JSON.stringify({checked_at:new Date().toISOString(),verified_services:services.length,
-  amount_micros:40000,network:'eip155:8453',matches_published_recipient:true,signed_payments_sent:0}));
+  amount_micros:40000,verified_downloads:1,download_amount_micros:49000000,
+  network:'eip155:8453',matches_published_recipient:true,signed_payments_sent:0}));

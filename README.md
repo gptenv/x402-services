@@ -90,6 +90,8 @@ The [team-review page](https://gptenv-x402-catalog.defcronyke.workers.dev/team-r
 
 The kit contains Python 3.10+ checks for localized CSV imports and inventory exports, synthetic samples, a smoke test, and a sign-off worksheet. The [wallet checkout](https://gptenv-x402-catalog.defcronyke.workers.dev/commerce-kit) quotes **49 USDC on Base** before opening a wallet. After settlement it verifies the archive checksum and downloads the ZIP. The [WURK listing](https://wurk.fun/store/05126bad-2c6b-4b87-a717-69d2cf492bf2) offers the same kit for US$49 with order-chat delivery.
 
+The root [x402 manifest](https://gptenv-x402-catalog.defcronyke.workers.dev/.well-known/x402) and [OpenAPI document](https://gptenv-x402-catalog.defcronyke.workers.dev/openapi.json) expose the kit’s GET download alongside the 106 custom POST checks. The live checker verifies both price points against the same payout address.
+
 Call the free MCP tool `get_commerce_kit` for the exact download URL, quote terms, and expected checksum. x402 clients can use `GET /commerce-kit/v1/download`. An unsigned call returns HTTP 402. A settled call returns `application/zip`, `Payment-Response`, and `X-Content-SHA256`. The Worker verifies the bundled archive bytes from the private `KIT_ZIP_HEAD` and `KIT_ZIP_TAIL` bindings before quoting. If a download is interrupted, keep the settlement receipt and email support before paying again. [Download API](https://gptenv-x402-catalog.defcronyke.workers.dev/commerce-kit/openapi.json)
 
 ## Sponsor ongoing maintenance

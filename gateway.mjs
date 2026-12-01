@@ -179,7 +179,7 @@ function createSearch(entries) {
   };
 }
 
-export function createApp(services, { facilitatorUrl = 'https://facilitator.payai.network', browserCheckoutScript, registerCatalogMcp, teamReviews = [], commerceKitPath } = {}) {
+export function createApp(services, { facilitatorUrl = 'https://facilitator.payai.network', browserCheckoutScript, registerCatalogMcp, teamReviews = [], commerceKitPath, describeCommerceKit } = {}) {
   const app = new Hono();
   const address = c => /^0x[0-9a-f]{40}$/i.test(c.env?.PAY_TO ?? '') ? c.env.PAY_TO : null;
   const absolute = (c, path) => new URL(path, c.req.url).href;
@@ -339,12 +339,21 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
         + '</a> — ' + escapeHTML(service.description) + '</li>').join('') + '</ul>',
       query ? {'X-Robots-Tag':'noindex, follow'} : {});
   });
-  const publishCatalog = c => c.json({ x402Version:2, name:'gptenv x402 services',
-    resources:entries.map(entry => descriptor(c, entry)) }, address(c) ? 200 : 503);
+  const publishCatalog = async c => {
+    const kit = await describeCommerceKit?.(c.req.url,c.env);
+    const resources = entries.map(entry => descriptor(c, entry));
+    if (kit) resources.push(kit.resource);
+    return c.json({x402Version:2,name:'gptenv x402 services',resources}, address(c) ? 200 : 503);
+  };
   app.get('/.well-known/x402', publishCatalog);
   app.get('/.well-known/x402.json', publishCatalog);
-  app.get('/openapi.json', c => c.json(openAPI(c, entries, 'gptenv x402 services',
-    'Independent pay-per-call tools for operations, software, research, data and media workflows.')));
+  app.get('/openapi.json', async c => {
+    const spec = openAPI(c, entries, 'gptenv x402 services',
+      'Independent pay-per-call tools for operations, software, research, data and media workflows.');
+    const kit = await describeCommerceKit?.(c.req.url,c.env);
+    if (kit) spec.paths[kit.path] = kit.operation;
+    return c.json(spec);
+  });
   app.get('/.well-known/paycheck.json', c => address(c)
     ? c.json(paycheckDeclaration(address(c), entries))
     : c.json({error:'Payment configuration unavailable.'},503));
