@@ -255,6 +255,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
   const reviewLinks = teamReviews.length > 0;
   const invoiceReview = reviewsByService.get('invoice-three-way-match');
   const invoiceReviewPath = '/invoice-three-way-match/team-review';
+  const invoiceReportPath = invoiceReviewPath + '/example';
   const logVisit = (stage, service) => async (c, next) => {
     logStorefront(c, 'gptenv_x402_storefront', stage, service);
     await next();
@@ -268,6 +269,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
         + '">View WURK escrow listing</a></p></section>').join('')));
   }
   if (invoiceReview) {
+    const invoice = entries.find(entry => entry.service.slug === invoiceReview.catalogSlug);
     const subject = encodeURIComponent('Invoice reconciliation pilot');
     const brief = encodeURIComponent('Target date:\nExport formats and approximate row counts:\nAcceptance criteria:\n');
     app.get(invoiceReviewPath, logVisit('team_review', 'invoice-three-way-match'), c => landing(c, invoiceReview.title,
@@ -275,10 +277,37 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       + '<p><strong>C$1,000 fixed fee.</strong> Reconcile one batch in one currency against purchase order and receipt exports.</p>'
       + '<h2>What you receive</h2><ul><li>A row-level report of missing order lines, billed quantities above receipts or orders, and unit-price differences.</li>'
       + '<li>A reusable mapping for your export columns and one rerun with a corrected export.</li></ul>'
+      + '<p><a href="' + invoiceReportPath + '">View a sample exceptions report</a></p>'
       + '<p>Provide up to 200 invoice lines, 200 purchase order lines and 400 receipt rows with stable matching IDs. Share redacted column headers first so we can agree on the inputs. Remove bank details, personal information and credentials.</p>'
       + '<h2>Book the pilot</h2><p>Delivery within three days of receiving the agreed inputs. Direct payment is due after scope is confirmed and before work begins.</p>'
       + '<p><a href="mailto:jeremy@jeremycarter.ca?subject=' + subject + '&amp;body=' + brief
       + '">Email Jeremy to book</a> · <a href="' + escapeHTML(invoiceReview.escrow) + '">Order with USDC escrow on WURK</a></p>'));
+    if (invoice) {
+      const labels = {
+        missing_order_line: 'Missing order line',
+        unreceived_units: 'Billed before receipt',
+        overordered_units: 'Billed above order quantity',
+        unit_price: 'Unit price differs',
+      };
+      const rows = invoice.result.lines.map(row => '<tr><th scope="row">' + escapeHTML(row.line)
+        + '</th><td>' + row.received_units + '</td><td>' + row.unreceived_billed_units
+        + '</td><td>' + (row.overordered_units ?? 'Order line missing')
+        + '</td><td>' + (row.unit_price_delta_cents ?? 'Order line missing')
+        + '</td><td>' + row.issues.map(issue => escapeHTML(labels[issue] ?? issue)).join(', ') + '</td></tr>').join('');
+      app.get(invoiceReportPath, logVisit('team_review_sample', invoice.service.slug),
+        c => landing(c, 'Sample invoice exceptions report',
+          '<p>These synthetic rows show how the pilot reports quantity and price differences.</p>'
+          + '<style>th,td{padding:.45rem;border-bottom:1px solid #bbcbc2}caption{text-align:left;font-weight:600}</style>'
+          + '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:left">'
+          + '<caption>Reconciliation findings by invoice line</caption><thead><tr><th scope="col">Line</th>'
+          + '<th scope="col">Received units</th><th scope="col">Unreceived billed units</th><th scope="col">Units above order</th>'
+          + '<th scope="col">Price difference (cents)</th><th scope="col">Findings</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+          + '<h2>Follow-up</h2><ul><li>Check receipt timing for billed units that lack a receipt and confirm the agreed price for flagged lines.</li>'
+          + '<li>For an unmatched line, check its ID or request the missing purchase order.</li></ul>'
+          + '<h2>Export mapping</h2><p>Use the same stable line ID in each export. Map ordered, received, and invoiced quantities to <code>units</code>. Map purchase order and invoice unit prices to <code>unit_cents</code>.</p>'
+          + '<p><a href="/invoice-three-way-match/example">Download the synthetic request and result</a> · <a href="'
+          + invoiceReviewPath + '">Book the pilot</a></p>'));
+    }
   }
 
   app.get('/', c => {
@@ -324,7 +353,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
   });
   app.get('/robots.txt', c => c.text('Sitemap: ' + absolute(c,'/sitemap.txt') + '\n'));
   app.get('/sitemap.txt', c => c.text(['/',...(reviewLinks ? ['/team-reviews'] : []),
-    ...(invoiceReview ? [invoiceReviewPath] : []),...entries.map(entry=>entry.paths.root)].map(path=>absolute(c,path)).join('\n')+'\n'));
+    ...(invoiceReview ? [invoiceReviewPath,invoiceReportPath] : []),...entries.map(entry=>entry.paths.root)].map(path=>absolute(c,path)).join('\n')+'\n'));
   app.get('/:proof{[a-f0-9]+\\.txt}', c => {
     const key=c.env?.INDEXNOW_KEY;
     if (!/^[a-f0-9]{32}$/.test(key??'') || c.req.param('proof')!==key+'.txt') return c.notFound();
