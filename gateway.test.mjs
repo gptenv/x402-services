@@ -67,16 +67,29 @@ test('storefront records bounded referral labels and excludes operations probes'
   assert.equal((await app.request(origin + '/' + slug + '/example', {
     headers:{ ...source, Referer:origin + '/' + slug },
   }, env)).status, 200);
-  assert.equal((await app.request(origin + '/' + slug + '/buy', {
-    headers:{ Referer:'not a URL' },
+  const checkout = origin + '/' + slug + '/buy';
+  assert.equal((await app.request(checkout, { headers:{ Referer:'not a URL' } }, env)).status, 200);
+  for (const header of ['Sec-Purpose', 'Purpose']) {
+    assert.equal((await app.request(checkout, {
+      headers:{ ...source, [header]:'prefetch' },
+    }, env)).status, 200);
+  }
+  assert.equal((await app.request(checkout, {
+    headers:{ 'Sec-Fetch-Mode':'navigate', Referer:'not a URL' },
   }, env)).status, 200);
   assert.equal((await app.request(origin + '/', {headers:{...source, 'User-Agent':'gptenv-x402-Operations/1.0'}}, env)).status, 200);
   assert.equal((await app.request(origin + '/', {headers:{Referer:source.Referer}}, env)).status, 200);
 
+  assert.equal((await app.request(origin + '/' + slug + '/v1/check', {
+    method:'POST', headers:{'Content-Type':'application/json', 'X-Gptenv-Checkout':'browser'},
+    body:'{}',
+  }, env)).status, 400);
+
   assert.deepEqual(records, [
     {event:'gptenv_x402_storefront', stage:'search', source:'x402scan'},
     {event:'gptenv_x402_storefront', stage:'example', source:'internal', service:slug},
-    {event:'gptenv_x402_browser_checkout', stage:'page', source:'unknown', service:slug},
+    {event:'gptenv_x402_browser_checkout', stage:'browser_page', source:'unknown', service:slug},
+    {event:'gptenv_x402_browser_checkout', stage:'quote_request_invalid', source:'unknown', service:slug},
   ]);
 });
 

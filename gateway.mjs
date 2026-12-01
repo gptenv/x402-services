@@ -548,7 +548,11 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       app.get(paths.root+'/buy', c => {
         const payTo = address(c);
         if (!payTo) return c.text('Payment configuration unavailable.',503);
-        logCheckout(c, 'page');
+        const mode = c.req.header('Sec-Fetch-Mode');
+        const purpose = [c.req.header('Sec-Purpose'), c.req.header('Purpose')].join(' ');
+        if (mode === 'navigate' && !/prefetch/i.test(purpose)) {
+          logCheckout(c, 'browser_page');
+        }
         return checkout(c,service,paths,payTo,teamPilotLinks + offlineKitLink,
           paidDeliveryURL(c, service, paths),scriptURL);
       });
