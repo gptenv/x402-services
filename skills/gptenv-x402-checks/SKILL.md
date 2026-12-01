@@ -34,3 +34,5 @@ Save the `Payment-Response` receipt and return the service result. If the respon
 ## Find the offline commerce QA download
 
 Call the free MCP tool `get_commerce_kit` when the user needs reusable local CSV and inventory checks. It returns the ZIP’s checksum, checkout URL, and exact x402 GET endpoint. The kit costs **49 USDC on Base**. Show the price and purchase options first, and obtain authorization for the whole amount before buying. Save the ZIP and receipt, then verify the file checksum. The [WURK listing](https://wurk.fun/store/05126bad-2c6b-4b87-a717-69d2cf492bf2) also offers delivery through order chat.
+
+For unattended retrieval after explicit approval, use the catalog's [ZIP buyer command](https://github.com/gptenv/x402-services#download-the-offline-commerce-qa-kit). Run its free quote first. The purchase command checks the exact 49 USDC offer, saves a checksum-verified ZIP to a new file, and prints the Base receipt.

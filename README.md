@@ -98,6 +98,15 @@ The root [x402 manifest](https://gptenv-x402-catalog.defcronyke.workers.dev/.wel
 
 Call the free MCP tool `get_commerce_kit` for the exact download URL, quote terms, and expected checksum. x402 clients can use `GET /commerce-kit/v1/download`. An unsigned call returns HTTP 402. A settled call returns `application/zip`, `Payment-Response`, and `X-Content-SHA256`. The Worker verifies the bundled archive bytes from the private `KIT_ZIP_HEAD` and `KIT_ZIP_TAIL` bindings before quoting. If a download is interrupted, keep the settlement receipt and email support before paying again. [Download API](https://gptenv-x402-catalog.defcronyke.workers.dev/commerce-kit/openapi.json)
 
+For command-line checkout, run these commands from a clone of this repository.
+
+```sh
+npm ci
+node commerce-kit/buy.mjs --quote
+```
+
+The quote command needs no wallet. To purchase, load a funded Base wallet's key into the local `X402_BUYER_KEY` environment variable with your wallet or secret manager and run `node commerce-kit/buy.mjs --pay commerce-cutover-qa-kit.zip`. This authorizes one **49 USDC** payment. The command saves the ZIP to a new file only after checking its SHA-256, and prints the Base settlement receipt.
+
 ## Sponsor ongoing maintenance
 
 Support public schemas, examples, and service maintenance through GitHub Sponsors. [Sponsor gptenv](https://github.com/sponsors/gptenv) · [Sponsor Jeremy Carter](https://github.com/sponsors/defcron)
