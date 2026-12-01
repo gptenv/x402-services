@@ -240,7 +240,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
   });
 
   const publicReadCors = cors({ allowMethods:['GET'], maxAge:600 });
-  for (const path of ['/.well-known/x402','/.well-known/x402.json','/openapi.json','/llms.txt']) {
+  for (const path of ['/.well-known/x402','/.well-known/x402.json','/.well-known/agent.json','/openapi.json','/llms.txt']) {
     app.use(path, publicReadCors);
   }
 
@@ -347,6 +347,36 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
   };
   app.get('/.well-known/x402', publishCatalog);
   app.get('/.well-known/x402.json', publishCatalog);
+  app.get('/.well-known/agent.json', async c => {
+    const payTo = address(c);
+    if (!payTo) return c.json({error:'Payment configuration unavailable.'}, 503);
+    const origin = new URL(c.req.url);
+    const intents = entries.map(({service, paths}) => ({
+      name: service.slug.replaceAll('-', '_'),
+      description: service.description,
+      endpoint: paths.paid,
+      method: 'POST',
+      price: {amount:Number(price), currency:'USDC', model:'per_call', network:'base'},
+    }));
+    const kit = await describeCommerceKit?.(c.req.url, c.env);
+    if (kit) intents.push({
+      name: 'commerce_kit_download',
+      description: kit.resource.description,
+      endpoint: kit.path,
+      method: kit.resource.method,
+      price: {amount:Number(kit.resource.price_usdc), currency:'USDC', model:'per_call', network:'base'},
+    });
+    return c.json({
+      version: '1.3',
+      origin: origin.hostname,
+      display_name: 'gptenv x402 service catalog',
+      description: 'Pay-per-call checks for data reconciliation, software releases, commerce, research and media.',
+      payout_address: payTo,
+      payments: {x402:{networks:[{network:'base', asset:'USDC', contract:usdc}]}},
+      intents,
+      extensions: {gptenv:{openapi_url:absolute(c, '/openapi.json'), x402_url:absolute(c, '/.well-known/x402')}},
+    });
+  });
   app.get('/openapi.json', async c => {
     const spec = openAPI(c, entries, 'gptenv x402 services',
       'Independent pay-per-call tools for operations, software, research, data and media workflows.');

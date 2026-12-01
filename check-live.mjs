@@ -13,8 +13,9 @@ async function request(url, body) {
     body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(10000)});
   return [response,await response.json()];
 }
-const [old,catalog,api,declaration] = await Promise.all([
+const [old,catalog,api,declaration,agent] = await Promise.all([
   baseline,host+'/.well-known/x402',host+'/openapi.json',host+'/.well-known/paycheck.json',
+  host+'/.well-known/agent.json',
 ].map(async url=>{
   const [res,data] = await request(url);
   assert.equal(res.status,200,url);
@@ -31,6 +32,18 @@ assert(Buffer.byteLength(JSON.stringify(declaration)) <= 48_000);
 assert.deepEqual(declaration.payTo.map(value=>value.toLowerCase()),[recipient]);
 const resources = new Map(catalog.resources.map(item=>[item.url,item]));
 assert.equal(resources.size,services.length+1);
+assert.equal(agent.origin,new URL(host).hostname);
+assert.equal(agent.payout_address.toLowerCase(),recipient);
+assert.deepEqual(agent.payments.x402.networks.map(({network,asset,contract})=>[network,asset,contract.toLowerCase()]),
+  [['base','USDC',usdc]]);
+assert.equal(agent.intents.length,resources.size);
+assert.equal(new Set(agent.intents.map(intent=>intent.endpoint)).size,resources.size);
+for (const intent of agent.intents) {
+  const resource = resources.get(host+intent.endpoint);
+  assert(resource,intent.endpoint);
+  assert.deepEqual([intent.method,intent.price.amount,intent.price.currency,intent.price.network],
+    [resource.method,Number(resource.price_usdc),'USDC','base'],intent.endpoint);
+}
 const downloadPath = '/commerce-kit/v1/download';
 const kit = resources.get(host+downloadPath);
 assert.equal(kit.method,'GET');

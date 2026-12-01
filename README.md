@@ -8,6 +8,7 @@
 
 - [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.gptenv%2Fx402-services/versions/1.0.0) and [MCP Server Spot](https://www.mcpserverspot.com/servers/gptenv-x402-service-catalog) list the free MCP search endpoint. [MCP Servers](https://mcpservers.org/submit) and [MCP.Directory](https://mcp.directory/submit) accepted the catalog for review. MCP.Directory also accepted the [buyer skill](skills/gptenv-x402-checks/SKILL.md) for review.
 - [x402scan](https://www.x402scan.com/server/70ac3508-8be5-4da6-8f53-ddba1cfc1233) and [Agent402](https://agent402.tools/api/index?seller=https%3A%2F%2Fgptenv-x402-catalog.defcronyke.workers.dev) expose all 106 paid URLs.
+- The public [agent.json capability manifest](https://gptenv-x402-catalog.defcronyke.workers.dev/.well-known/agent.json) declares the same 106 checks and commerce kit download as the x402 catalog. The live manifest passed the Open-402 validator. [Open-402 registry submission](https://github.com/ArcedeDev/open-402/pull/85) is pending.
 - [Wever Agent Directory](https://weverlabs.com/directory/) lists the storefront and its free MCP search endpoint.
 - [Glama](https://glama.ai/mcp/connectors/io.github.gptenv/x402-services) lists the hosted catalog connector. [mcpub](https://mcpub.dev/) returns the catalog and Release and Data QA in its public archive search. Its separate live-scanner index has yet to include them. Keep `/.well-known/mcp.json` on both Worker origins for mcpub ownership verification.
 - Agent Tools lists the [106-resource x402 catalog](https://agent-tools.cloud/services/gptenv-x402-catalog-defcronyke-workers-dev-sub3435) and its [free MCP directory](https://agent-tools.cloud/api/v1/mcp/servers/gptenv-x402-service-catalog). The x402 listing also links to the offline commerce kit checkout and the invoice pilot. Keep the `AGENT_TOOLS_HOST_PROOF` binding for ownership rechecks.
@@ -102,7 +103,7 @@ Support public schemas, examples, and service maintenance through GitHub Sponsor
 
 Use Node.js 22 or later. Run `npm ci`, `node build-catalog.mjs`, and `npm test`. Each module supplies its own schema, pure operation, and expected worked result. The tests cover the worked results, unsigned quotes, invalid request handling, and a signed call using a simulated facilitator. The production Worker keeps the existing Base payout recipient in the PAY_TO binding. The endpoint constructor contains no wallet key.
 
-Run node check-live.mjs to verify every deployed example, OpenAPI operation, and unsigned payment quote. The check compares the exact price, token, chain, and recipient with the existing Release and Data QA catalog. It sends no signed calls.
+Run `node check-live.mjs` to verify every deployed example, discovery manifest entry, OpenAPI operation, and unsigned payment quote. The check compares the exact price, token, chain, and recipient with the existing Release and Data QA catalog. It sends no signed calls.
 
 For local repository packaging, run node prepare-repositories.mjs and then python3 publish-repositories.py with the selected service slugs. The publisher requires GitHub access to gptenv, checks live terms before publication, and verifies the public source and example against the local copies.
 
