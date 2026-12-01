@@ -517,6 +517,9 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       ? '<p>The '
         + '<a href="' + escapeHTML(commerceKitPath) + '">Offline commerce QA kit</a> includes local checks for CSV date and price formats and inventory exports. The ZIP costs 49 USDC on Base.</p>'
       : '';
+    const workflowLink = service.slug === 'delimited-record-shape'
+      ? '<p>Using n8n? <a href="https://github.com/gptenv/delimited-record-shape/releases/tag/n8n-preview-v1">Download the free workflow</a> to preview a quote with the worked example.</p>'
+      : '';
     function logCheckout(c, stage) {
       logStorefront(c, 'gptenv_x402_browser_checkout', stage, service.slug);
     }
@@ -538,7 +541,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
         + (service.slug === 'delimited-record-shape' ? ' · <a href="' + paths.root
           + '/buy#delimited-import">Prepare from CSV or TSV</a>' : '') + '</p>' : '')
       + paidDeliveryLink(paidDeliveryURL(c, service, paths))
-      + teamPilotLinks + offlineKitLink
+      + teamPilotLinks + workflowLink + offlineKitLink
       + '<p>POST a JSON request to <code>' + paths.paid + '</code> with an x402 V2 client.</p>'
       + '<h2>Worked example</h2><h3>Request</h3><pre>'
       + escapeHTML(JSON.stringify(service.example, null, 2)) + '</pre><h3>Result</h3><pre>'
@@ -553,7 +556,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
         if (mode === 'navigate' && !/prefetch/i.test(purpose)) {
           logCheckout(c, 'browser_page');
         }
-        return checkout(c,service,paths,payTo,teamPilotLinks + offlineKitLink,
+        return checkout(c,service,paths,payTo,teamPilotLinks + workflowLink + offlineKitLink,
           paidDeliveryURL(c, service, paths),scriptURL);
       });
     }

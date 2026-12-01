@@ -308,6 +308,7 @@ test('CSV preflight buyers can reach the offline kit from the field-count servic
     const html = await response.text();
     assert.match(html, /<a href="\/commerce-kit">Offline commerce QA kit<\/a>/);
     assert.match(html, /49 USDC on Base/);
+    assert.ok(html.includes("https://github.com/gptenv/delimited-record-shape/releases/tag/n8n-preview-v1"));
     assert.match(html, /local checks for CSV date and price formats and inventory exports/);
     if (path.includes('/buy')) {
       assert.match(html, /<details id="delimited-import">/);

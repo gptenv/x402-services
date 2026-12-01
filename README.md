@@ -68,7 +68,7 @@ For a browser wallet, choose **Pay with a browser wallet** on the service page. 
 
 Invoice Three-Way Match can prepare request JSON from tab-separated spreadsheet rows. Paste purchase order, receipt, and invoice tables with the displayed headers, then choose **Prepare request JSON**. The conversion happens in the browser. **Check price** submits only the resulting JSON as an unsigned request. [Spreadsheet preparation](https://gptenv-x402-catalog.defcronyke.workers.dev/invoice-three-way-match/buy#invoice-import)
 
-Delimited Record Shape can prepare a check from pasted CSV, TSV, or semicolon-delimited text. Choose the delimiter and optionally set the expected field count. **Prepare request JSON** runs in your browser. When you choose **Check price**, the browser sends the resulting request unsigned. [CSV and TSV preparation](https://gptenv-x402-catalog.defcronyke.workers.dev/delimited-record-shape/buy#delimited-import)
+Delimited Record Shape can prepare a check from pasted CSV, TSV, or semicolon-delimited text. Choose the delimiter and optionally set the expected field count. **Prepare request JSON** runs in your browser. When you choose **Check price**, the browser sends the resulting request unsigned. [CSV and TSV preparation](https://gptenv-x402-catalog.defcronyke.workers.dev/delimited-record-shape/buy#delimited-import) [Free n8n workflow](https://github.com/gptenv/delimited-record-shape/releases/tag/n8n-preview-v1).
 
 ### AgentCash CLI
 
