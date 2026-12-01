@@ -22,6 +22,7 @@ const paycheckTestPriority = [
 ];
 const paidDeliveryReceipts = new Map([
   ['invoice-three-way-match', 'rcpt_ba7517b34d544ed6a20c'],
+  ['archive-custody-replay', 'rcpt_9af5a0b13af64f42bed9'],
 ]);
 const sponsorLinks = '<p>Support catalog maintenance through GitHub Sponsors. '
   + '<a href="https://github.com/sponsors/gptenv">Sponsor gptenv</a> · '
