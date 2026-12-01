@@ -13,6 +13,7 @@
 - [PayAPI Market](https://payapi.market/how-we-verify) accepted six services for paid verification review. Settled marks five routes live and payable: [Invoice Three-Way Match](https://settled.tools/e/10107249), [Archive Custody Replay](https://settled.tools/e/10107250), [Caption Timeline QA](https://settled.tools/e/10107251), [CI Critical Path Budget](https://settled.tools/e/10107252) and [Warehouse Bin Move Audit](https://settled.tools/e/10107253). A payable status confirms a valid quote.
 - [true402](https://true402.dev/api/v1/services/911641bb-f563-4b02-b471-9898ef9eed4c) lists Invoice Three-Way Match with the exact paid route and a worked example.
 - [x402mpp.sh](https://x402mpp.sh/api/) accepted all 106 exact URLs into its crawl queue. [Lumière PayCheck](https://lumierepaycheck.org/sellers/add) acknowledged 79 exact routes after the December 1 retry and read all 106 seller test requests. It returned busy for another 21. Six remain outside its documented 100-route intake cap for one domain. [the402](https://the402.dev/submit) published six URLs before rate limiting subsequent submissions.
+- [Agent Control](https://agent-control.net/directory/agent_204ac5a461f2af92c93cab24) lists the storefront in its free pay-per-call directory.
 - [Agent Bazaar bulk intake](https://github.com/SaylorInnovations/open-x402-bazaar/issues/11) received a request for all 106 endpoints after the automated intake returned an error. Publication is pending.
 - Participating search engines received the sitemap URLs through IndexNow. Check indexing separately.
 
