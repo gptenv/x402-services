@@ -134,10 +134,15 @@ function checkout(c, service, paths, payTo, relatedOffers, receipt, scriptURL) {
   return landing(c, service.name, `
     <p><a href="${paths.root}">Service details</a> · <a href="${paths.spec}">Request schema</a></p>
     <p><strong>0.04 USDC on Base</strong> for one request. Recipient <code>${payTo}</code>.</p>
-    ${paidDeliveryLink(receipt)}
-    ${relatedOffers}
     <section id="buy-comparison" data-endpoint="${escapeHTML(endpoint)}" data-example="${escapeHTML(example)}"
       data-recipient="${payTo}" data-price="0.04" data-amount="40000">
+      <p style="display:flex;flex-wrap:wrap;gap:.45rem"><button id="fill-sample" type="button" disabled>Load example and check price</button>
+      <button id="check-quote" type="button" disabled>Check price</button>
+      <button id="pay-for-comparison" type="button" disabled>Pay 0.04 USDC</button></p>
+      <p id="buyer-status" role="status">${sample
+        ? 'The free example is loaded. Edit the request or check the price.'
+        : 'Wallet access starts when you choose Pay.'}</p>
+      ${relatedOffers}
       ${service.slug === 'invoice-three-way-match' ? `
       <details id="invoice-import">
         <summary>Prepare a request from spreadsheet rows</summary>
@@ -170,15 +175,10 @@ function checkout(c, service, paths, payTo, relatedOffers, receipt, scriptURL) {
       <label for="comparison-request">Request JSON</label><br>
       <textarea id="comparison-request" rows="12" cols="68" autocomplete="off" spellcheck="false"
         style="width:100%;box-sizing:border-box;font:1rem monospace">${sample}</textarea>
-      <p style="display:flex;flex-wrap:wrap;gap:.45rem"><button id="fill-sample" type="button" disabled>Load example and check price</button>
-      <button id="check-quote" type="button" disabled>Check price</button>
-      <button id="pay-for-comparison" type="button" disabled>Pay 0.04 USDC</button></p>
-      <p id="buyer-status" role="status">${sample
-        ? 'The free example is loaded. Edit the request or check the price.'
-        : 'Wallet access starts when you choose Pay.'}</p>
       <a id="settlement-link" hidden>View Base settlement</a>
       <pre id="comparison-output" hidden></pre>
     </section><style>button{min-height:44px;padding:.4rem .7rem;font:inherit}</style>
+    ${paidDeliveryLink(receipt)}
     <script type="module" src="${scriptURL}"></script>`, {
     'Cache-Control':'no-store',
     'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
@@ -532,14 +532,16 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     app.use(paths.paid, bodyLimit({ maxSize:131072 }));
     app.get(paths.root, logVisit('service', service.slug), c => landing(c, service.name,
       '<p>' + escapeHTML(service.description) + '</p><p>Custom requests cost 0.04 USDC on Base.</p>'
+      + (browserCheckoutScript ? '<p style="display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem">'
+        + '<a style="display:inline-block;background:#07614a;color:white;padding:.55rem .85rem;border-radius:.35rem;font-weight:650" href="'
+        + paths.root + '/buy?sample=1">Try the free example</a>'
+        + (service.slug === 'invoice-three-way-match' ? '<a href="' + paths.root
+          + '/buy#invoice-import">Prepare from spreadsheet rows</a>' : '')
+        + (service.slug === 'delimited-record-shape' ? '<a href="' + paths.root
+          + '/buy#delimited-import">Prepare from CSV or TSV</a>' : '')
+        + '<a href="' + paths.root + '/buy">Pay with a browser wallet</a></p>' : '')
       + '<p><a href="' + paths.example + '">Download example JSON</a> · <a href="' + paths.spec
       + '">OpenAPI</a> · <a href="https://github.com/gptenv/' + service.slug + '">Source and usage</a></p>'
-      + (browserCheckoutScript ? '<p><a href="' + paths.root + '/buy">Pay with a browser wallet</a> · <a href="'
-        + paths.root + '/buy?sample=1">Open example in checkout</a>'
-        + (service.slug === 'invoice-three-way-match' ? ' · <a href="' + paths.root
-          + '/buy#invoice-import">Prepare from spreadsheet rows</a>' : '')
-        + (service.slug === 'delimited-record-shape' ? ' · <a href="' + paths.root
-          + '/buy#delimited-import">Prepare from CSV or TSV</a>' : '') + '</p>' : '')
       + paidDeliveryLink(paidDeliveryURL(c, service, paths))
       + teamPilotLinks + workflowLink + offlineKitLink
       + '<p>POST a JSON request to <code>' + paths.paid + '</code> with an x402 V2 client.</p>'

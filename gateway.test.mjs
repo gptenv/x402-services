@@ -100,6 +100,7 @@ test('hosted checkout binds the exact example, price and paid route', async () =
   const landing = await app.request(origin + path, {}, env);
   const page = await landing.text();
   assert.match(page, /Pay with a browser wallet/);
+  assert(page.indexOf('Try the free example') < page.indexOf('Download example JSON'));
   assert.match(page, /<h3>Request<\/h3><pre>/);
   assert(page.includes('href="' + path + '/buy?sample=1"'));
   const checkout = await app.request(origin + path + '/buy', {}, env);
@@ -111,6 +112,7 @@ test('hosted checkout binds the exact example, price and paid route', async () =
   assert(html.includes('data-example="' + origin + path + '/example"'));
   assert(html.includes('data-amount="40000"'));
   assert.match(html, /><\/textarea>/);
+  assert(html.indexOf('id="check-quote"') < html.indexOf('id="comparison-request"'));
   const sample = await app.request(origin + path + '/buy?sample=1', {}, env);
   assert.equal(sample.status, 200);
   const sampleHTML = await sample.text();
