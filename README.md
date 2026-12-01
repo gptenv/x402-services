@@ -10,7 +10,7 @@
 - [x402scan](https://www.x402scan.com/server/70ac3508-8be5-4da6-8f53-ddba1cfc1233) exposes all 106 paid checks. [Agent402](https://agent402.tools/api/index?seller=gptenv-x402-catalog.defcronyke.workers.dev) exposes all 106 checks and the 49 USDC kit download. Buyers can pay the download endpoint directly. Agent402's automatic purchase router reports that the seller still needs to meet its settlement threshold.
 - [AgentPay Directory](https://agentpaystore.com/) accepted the Commerce Cutover QA Kit, Invoice Three-Way Match, and all five Release & Data QA endpoints for review on December 1, 2026. All seven listings are pending.
 - [x402dash](https://api.x402dash.com/v1/liveness?endpoint=gptenv-x402-catalog.defcronyke.workers.dev%2Fcommerce-kit%2Fv1%2Fdownload) lists the kit download at 49 USDC on Base. x402dash accepted the live quote and currently marks integration readiness as pending review.
-- [x402 Trust](https://x402-trust.com/trust/search?q=gptenv-x402-catalog.defcronyke.workers.dev) indexes all 106 paid checks. The kit passed its intake probe and is queued for a discovery sweep.
+- [x402 Trust](https://x402-trust.com/trust/search?q=gptenv-x402-catalog.defcronyke.workers.dev) indexes all 106 paid checks. The [verified provider profile](https://x402-trust.com/provider/gptenv-x402-catalog.defcronyke.workers.dev) links our support address and OpenAPI documentation. The kit passed its intake probe and is queued for a discovery sweep.
 - The public [agent.json capability manifest](https://gptenv-x402-catalog.defcronyke.workers.dev/.well-known/agent.json) declares the same 106 checks and commerce kit download as the x402 catalog. The live manifest passed the Open-402 validator. [Open-402 registry submission](https://github.com/ArcedeDev/open-402/pull/85) is pending.
 - [Wever Agent Directory](https://weverlabs.com/directory/) lists the storefront and its free MCP search endpoint.
 - [Glama](https://glama.ai/mcp/connectors/io.github.gptenv/x402-services) lists the hosted catalog connector. [mcpub](https://mcpub.dev/) returns the catalog and Release and Data QA in its public archive search. Its separate live-scanner index has yet to include them. Keep `/.well-known/mcp.json` on both Worker origins for mcpub ownership verification.
@@ -105,6 +105,8 @@ Support public schemas, examples, and service maintenance through GitHub Sponsor
 ## Develop and verify
 
 Use Node.js 22 or later. Run `npm ci`, `node build-catalog.mjs`, and `npm test`. Each module supplies its own schema, pure operation, and expected worked result. The tests cover the worked results, unsigned quotes, invalid request handling, and a signed call using a simulated facilitator. The production Worker keeps the existing Base payout recipient in the PAY_TO binding. The endpoint constructor contains no wallet key.
+
+Preserve the production `X402_TRUST_PUBLIC_KEY` binding to serve the catalog's x402 Trust domain proof at `/.well-known/x402-trust.txt`. Keep the separate provider signing key outside the repository and Worker.
 
 Run `node check-live.mjs` to verify every deployed example, discovery manifest entry, OpenAPI operation, and unsigned payment quote. The check compares the exact price, token, chain, and recipient with the existing Release and Data QA catalog. It sends no signed calls.
 

@@ -396,6 +396,11 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     const proof = c.env?.AGENT_TOOLS_HOST_PROOF;
     return proof ? c.text(proof, 200, {'Cache-Control':'no-store'}) : c.notFound();
   });
+  app.get('/.well-known/x402-trust.txt', c => {
+    const proof = c.env?.X402_TRUST_PUBLIC_KEY;
+    return proof ? c.text('x402-trust-verification=v1:' + proof + '\n', 200,
+      {'Cache-Control':'no-store'}) : c.notFound();
+  });
   app.get('/robots.txt', c => c.text('Sitemap: ' + absolute(c,'/sitemap.txt') + '\n'));
   app.get('/sitemap.txt', c => c.text(['/',...(reviewLinks ? ['/team-reviews'] : []),
     ...(invoiceReview ? [invoiceReviewPath,invoiceReportPath] : []),...(commerceKitPath ? [commerceKitPath] : []),
