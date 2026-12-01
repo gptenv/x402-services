@@ -114,6 +114,19 @@ function checkout(c, service, paths, payTo) {
     <p><strong>0.04 USDC on Base</strong> for one request. Recipient <code>${payTo}</code>.</p>
     <section id="buy-comparison" data-endpoint="${escapeHTML(endpoint)}" data-example="${escapeHTML(example)}"
       data-recipient="${payTo}" data-price="0.04" data-amount="40000">
+      ${service.slug === 'invoice-three-way-match' ? `
+      <details id="invoice-import">
+        <summary>Prepare a request from spreadsheet rows</summary>
+        <p>Paste tab-separated rows from your spreadsheet, including the headers shown below. Use whole units and prices in cents. Conversion runs in this page.</p>
+        <label for="invoice-order">Purchase order <code>line, units, unit_cents</code></label><br>
+        <textarea id="invoice-order" name="order" rows="3" spellcheck="false"></textarea><br>
+        <label for="invoice-receipts">Receipts <code>line, units</code></label><br>
+        <textarea id="invoice-receipts" name="receipts" rows="3" spellcheck="false"></textarea><br>
+        <label for="invoice-lines">Invoice <code>line, units, unit_cents</code></label><br>
+        <textarea id="invoice-lines" name="invoice" rows="3" spellcheck="false"></textarea><br>
+        <button type="button" disabled>Prepare request JSON</button>
+        <p role="status"></p>
+      </details>` : ''}
       <label for="comparison-request">Request JSON</label><br>
       <textarea id="comparison-request" rows="12" cols="68" autocomplete="off" spellcheck="false"
         style="width:100%;box-sizing:border-box;font:1rem monospace">${sample}</textarea>
@@ -326,7 +339,9 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       + '<p><a href="' + paths.example + '">Download example JSON</a> · <a href="' + paths.spec
       + '">OpenAPI</a> · <a href="https://github.com/gptenv/' + service.slug + '">Source and usage</a></p>'
       + (browserCheckoutScript ? '<p><a href="' + paths.root + '/buy">Pay with a browser wallet</a> · <a href="'
-        + paths.root + '/buy?sample=1">Open example in checkout</a></p>' : '')
+        + paths.root + '/buy?sample=1">Open example in checkout</a>'
+        + (service.slug === 'invoice-three-way-match' ? ' · <a href="' + paths.root
+          + '/buy#invoice-import">Prepare from spreadsheet rows</a>' : '') + '</p>' : '')
       + (receipt ? '<p>Lumière PayCheck verified paid delivery on Base. <a href="https://lumierepaycheck.org/v1/test-receipts?id='
         + receipt + '&amp;url=' + encodeURIComponent(absolute(c, paths.paid)) + '">View the signed test receipt</a>.</p>' : '')
       + '<p>POST a JSON request to <code>' + paths.paid + '</code> with an x402 V2 client.</p>'

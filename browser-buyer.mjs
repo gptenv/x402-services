@@ -1,4 +1,5 @@
 import { settlementReceipt, signBrowserPayment, verifyBrowserQuote } from './browser-payment.mjs';
+import { invoiceRequestFromSpreadsheet } from './invoice-spreadsheet.mjs';
 
 const form = document.querySelector('#buy-comparison');
 const { endpoint, example, recipient, amount, price } = form.dataset;
@@ -9,6 +10,8 @@ const pay = form.querySelector('#pay-for-comparison');
 const status = form.querySelector('#buyer-status');
 const result = form.querySelector('#comparison-output');
 const receiptLink = form.querySelector('#settlement-link');
+const invoiceImport = form.querySelector('#invoice-import');
+const buildInvoice = invoiceImport?.querySelector('button');
 let quoted;
 let busy = false;
 let priorPayment = false;
@@ -16,6 +19,7 @@ let priorPayment = false;
 function refreshButtons() {
   input.disabled = fill.disabled = preview.disabled = busy || priorPayment;
   pay.disabled = busy || priorPayment || !quoted;
+  if (buildInvoice) buildInvoice.disabled = busy || priorPayment;
 }
 
 function update(message) {
@@ -36,6 +40,25 @@ input.addEventListener('input', () => {
   quoted = undefined;
   update('Check the price after editing your request.');
 });
+
+if (invoiceImport) {
+  if (location.hash === '#invoice-import') invoiceImport.open = true;
+  const fields = Array.from(invoiceImport.querySelectorAll('textarea'));
+  const message = invoiceImport.querySelector('[role="status"]');
+  buildInvoice.addEventListener('click', () => {
+    quoted = undefined;
+    refreshButtons();
+    try {
+      const tables = Object.fromEntries(fields.map(field => [field.name, field.value]));
+      input.value = JSON.stringify(invoiceRequestFromSpreadsheet(tables), null, 2);
+      message.textContent = 'Request JSON is ready to review.';
+      update('Check the price when you are ready.');
+      input.focus();
+    } catch (error) {
+      message.textContent = error.message;
+    }
+  });
+}
 
 fill.addEventListener('click', async () => {
   busy = true;

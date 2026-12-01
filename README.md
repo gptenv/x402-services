@@ -17,6 +17,7 @@
 - [x402mpp.sh](https://x402mpp.sh/api/) accepted all 106 exact URLs into its crawl queue. On December 1 its public search index still had a September 3 update timestamp and no catalog matches. [the402](https://the402.dev/api/listings?q=gptenv-x402-catalog.defcronyke.workers.dev&limit=107) lists 11 payable POST routes at 0.04 USDC after the December 1 retry. It rate-limited the next submission.
 - Lumière PayCheck reads 106 POST samples and 35 expected-result checks. Its [public seller index](https://lumierepaycheck.org/v1/sellers/gptenv-x402-catalog.defcronyke.workers.dev) showed 79 exact routes before it queued 21 more on December 1. Six remain outside its 100-route intake cap.
 - Invoice Three-Way Match passed an independent paid test and earned an [A grade](https://lumierepaycheck.org/e?url=https%3A%2F%2Fgptenv-x402-catalog.defcronyke.workers.dev%2Finvoice-three-way-match%2Fv1%2Fcheck). The verifier paid 0.04 USDC on Base and received the expected response, as recorded in its [signed receipt](https://lumierepaycheck.org/v1/test-receipts?id=rcpt_ba7517b34d544ed6a20c&url=https%3A%2F%2Fgptenv-x402-catalog.defcronyke.workers.dev%2Finvoice-three-way-match%2Fv1%2Fcheck). The settlement activated its [PayAI Bazaar listing](https://facilitator.payai.network/discovery/listing-status?resource=https%3A%2F%2Fgptenv-x402-catalog.defcronyke.workers.dev%2Finvoice-three-way-match%2Fv1%2Fcheck).
+- Archive Custody Replay also earned an A grade after an independent 0.04 USDC paid test. The response matched the worked example and the settlement activated its exact PayAI Bazaar listing. [Signed receipt](https://lumierepaycheck.org/v1/test-receipts?id=rcpt_9af5a0b13af64f42bed9&url=https%3A%2F%2Fgptenv-x402-catalog.defcronyke.workers.dev%2Farchive-custody-replay%2Fv1%2Fcheck) · [PayAI Bazaar listing](https://facilitator.payai.network/discovery/listing-status?resource=https%3A%2F%2Fgptenv-x402-catalog.defcronyke.workers.dev%2Farchive-custody-replay%2Fv1%2Fcheck)
 - [Market402](https://market402.com/optin.json) records six catalog routes and the five [Release and Data QA routes](https://release-data-qa.defcronyke.workers.dev/.well-known/x402) with synthetic POST samples for paid-probe opt-in. Market402 reevaluates qualification when it refreshes its Bazaar index.
 - [Agent Control](https://agent-control.net/directory/agent_204ac5a461f2af92c93cab24) lists the storefront in its free pay-per-call directory.
 - [TensorBlock MCP Index](https://github.com/TensorBlock/awesome-mcp-servers/issues/7554) has an open submission for the free MCP search and service-details tools.
@@ -40,6 +41,8 @@ Each custom POST costs **0.04 USDC on Base** using x402 V2 exact payments. Start
 Browser clients on another site can fetch the public OpenAPI, x402 catalog, and worked-example JSON, then read the payment quote and receipt headers from the paid POST.
 
 For a browser wallet, choose **Pay with a browser wallet** on the service page. Load the sample or paste a redacted request. **Check price** validates the request schema and makes an unsigned request. **Pay** asks your wallet to approve one payment and shows the Base receipt after settlement. The browser includes the provider’s Bazaar declaration in the payment payload. [PayAI Bazaar](https://docs.payai.network/x402/facilitators/bazaar) requires a first settled payment carrying that declaration to list a POST route.
+
+Invoice Three-Way Match can prepare request JSON from tab-separated spreadsheet rows. Paste purchase order, receipt, and invoice tables with the displayed headers, then choose **Prepare request JSON**. The conversion happens in the browser. **Check price** submits only the resulting JSON as an unsigned request. [Spreadsheet preparation](https://gptenv-x402-catalog.defcronyke.workers.dev/invoice-three-way-match/buy#invoice-import)
 
 ### AgentCash CLI
 
@@ -80,7 +83,7 @@ Support public schemas, examples, and service maintenance through GitHub Sponsor
 
 ## Develop and verify
 
-Use Node.js 22 or later. Run npm ci, node build-catalog.mjs, and node --test gateway.test.mjs browser-payment.test.mjs catalog-mcp.test.mjs. Each module supplies its own schema, pure operation, and expected worked result. The tests cover the worked results, unsigned quotes, invalid request handling, and a signed call using a simulated facilitator. The production Worker keeps the existing Base payout recipient in the PAY_TO binding. The endpoint constructor contains no wallet key.
+Use Node.js 22 or later. Run `npm ci`, `node build-catalog.mjs`, and `npm test`. Each module supplies its own schema, pure operation, and expected worked result. The tests cover the worked results, unsigned quotes, invalid request handling, and a signed call using a simulated facilitator. The production Worker keeps the existing Base payout recipient in the PAY_TO binding. The endpoint constructor contains no wallet key.
 
 Run node check-live.mjs to verify every deployed example, OpenAPI operation, and unsigned payment quote. The check compares the exact price, token, chain, and recipient with the existing Release and Data QA catalog. It sends no signed calls.
 
