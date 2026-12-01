@@ -23,6 +23,10 @@ Each custom POST costs **0.04 USDC on Base** using x402 V2 exact payments. Start
 
 For a browser wallet, choose **Pay with a browser wallet** on the service page. Load the sample or paste a redacted request. **Check price** validates the request schema and makes an unsigned request. **Pay** asks your wallet to approve one payment and shows the Base receipt after settlement. The browser includes the provider’s Bazaar declaration with the payment payload so eligible purchases can support facilitator discovery.
 
+## Sponsor ongoing maintenance
+
+Support public schemas, examples, and service maintenance through GitHub Sponsors. [Sponsor gptenv](https://github.com/sponsors/gptenv) · [Sponsor Jeremy Carter](https://github.com/sponsors/defcron)
+
 ## Develop and verify
 
 Use Node.js 22 or later. Run npm ci, node build-catalog.mjs, and node --test gateway.test.mjs browser-payment.test.mjs catalog-mcp.test.mjs. Each module supplies its own schema, pure operation, and expected worked result. The tests cover the worked results, unsigned quotes, invalid request handling, and a signed call using a simulated facilitator. The production Worker keeps the existing Base payout recipient in the PAY_TO binding. The endpoint constructor contains no wallet key.

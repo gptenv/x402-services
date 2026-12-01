@@ -15,6 +15,9 @@ const usdc = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
 const outputSchema = { type:'object' };
 const checkoutHeader = 'X-Gptenv-Checkout';
 const invalidRequest = 'Request does not match the OpenAPI input schema.';
+const sponsorLinks = '<p>Support catalog maintenance through GitHub Sponsors. '
+  + '<a href="https://github.com/sponsors/gptenv">Sponsor gptenv</a> · '
+  + '<a href="https://github.com/sponsors/defcron">Sponsor Jeremy Carter</a></p>';
 const escapeHTML = value => value.replace(/[&<>"']/g, char => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;',
 })[char]);
@@ -125,7 +128,8 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
   app.get('/', c => landing(c, 'gptenv x402 services',
     '<p>Use a free worked example to check the input and output. A custom request costs 0.04 USDC on Base.</p>'
       + '<p><a href="/.well-known/x402">x402 catalog</a> · <a href="mailto:jeremy@jeremycarter.ca">Support</a></p>'
-      + (registerCatalogMcp ? '<p>Free MCP search and examples at <code>' + escapeHTML(absolute(c, '/mcp')) + '</code>.</p>' : '') + '<ul>'
+      + (registerCatalogMcp ? '<p>Free MCP search and examples at <code>' + escapeHTML(absolute(c, '/mcp')) + '</code>.</p>' : '')
+      + sponsorLinks + '<ul>'
       + entries.map(({ service, paths }) => '<li><a href="' + paths.root + '">' + escapeHTML(service.name)
         + '</a> — ' + escapeHTML(service.description) + '</li>').join('') + '</ul>'));
   const publishCatalog = c => c.json({ x402Version:2, name:'gptenv x402 services',
@@ -176,7 +180,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       + '">OpenAPI</a> · <a href="https://github.com/gptenv/' + service.slug + '">Source and usage</a></p>'
       + (browserCheckoutScript ? '<p><a href="' + paths.root + '/buy">Pay with a browser wallet</a></p>' : '')
       + '<p>POST a JSON request to <code>' + paths.paid + '</code> with an x402 V2 client.</p><h2>Example result</h2><pre>'
-      + escapeHTML(JSON.stringify(result, null, 2)) + '</pre>'));
+      + escapeHTML(JSON.stringify(result, null, 2)) + '</pre>' + sponsorLinks));
     app.get(paths.example, c => c.json({ request:service.example, result }));
     if (browserCheckoutScript) {
       app.get(paths.root+'/buy', c => {
