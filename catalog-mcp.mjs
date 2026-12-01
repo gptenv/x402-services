@@ -13,11 +13,13 @@ export function registerCatalogMcp(app, entries, describe, search) {
   const bySlug = new Map(entries.map(entry => [entry.service.slug, entry]));
 
   function summary(c, entry) {
-    const { url, method, description, price_usdc, network, example_url, openapi_url, checkout_url, repository } = describe(c, entry);
+    const { url, method, description, price_usdc, network, example_url, openapi_url,
+      checkout_url, repository, team_review } = describe(c, entry);
     const { slug, name, category } = entry.service;
     return {
       slug, name, category, description, endpoint: url, method, price_usdc, network,
       example_url, openapi_url, checkout_url, repository,
+      ...(team_review && { team_review }),
     };
   }
 

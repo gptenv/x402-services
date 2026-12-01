@@ -5,13 +5,14 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import { services } from './catalog.mjs';
 import { registerCatalogMcp } from './catalog-mcp.mjs';
 import { createApp } from './gateway.mjs';
+import { teamReviews } from './team-reviews.mjs';
 
 const origin = 'https://catalog.test';
 const slug = 'invoice-three-way-match';
 const env = { PAY_TO: '0x' + '1'.repeat(40) };
 
 test('MCP clients can discover services and inspect the canonical example without payment', async () => {
-  const app = createApp(services, { browserCheckoutScript: '/* test */', registerCatalogMcp });
+  const app = createApp(services, { browserCheckoutScript: '/* test */', registerCatalogMcp, teamReviews });
   const client = new Client({ name: 'catalog-test', version: '1.0.0' });
   const transport = new StreamableHTTPClientTransport(new URL('/mcp', origin), {
     fetch: (input, init) => app.fetch(new Request(input, init), env),
@@ -39,6 +40,16 @@ test('MCP clients can discover services and inspect the canonical example withou
     assert.equal(service.network, 'eip155:8453');
     assert.deepEqual(service.example.request, expected.example);
     assert.deepEqual(service.example.result, expected.expected);
+    assert.equal(service.team_review, undefined);
+
+    for (const review of teamReviews.filter(entry => entry.catalogSlug)) {
+      const match = await client.callTool({ name: 'get_service', arguments: { slug: review.catalogSlug } });
+      assert.deepEqual(match.structuredContent.team_review, {
+        title: review.title, scope: review.scope, url: review.details, price_cad: 1000,
+      });
+      const page = await app.request(origin + '/' + review.catalogSlug, {}, env);
+      assert((await page.text()).includes('href="' + review.details + '"'));
+    }
 
     const missing = await client.callTool({ name: 'get_service', arguments: { slug: 'missing' } });
     assert.equal(missing.isError, true);

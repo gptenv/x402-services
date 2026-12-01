@@ -94,12 +94,14 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
   const app = new Hono();
   const address = c => /^0x[0-9a-f]{40}$/i.test(c.env?.PAY_TO ?? '') ? c.env.PAY_TO : null;
   const absolute = (c, path) => new URL(path, c.req.url).href;
+  const reviewsByService = new Map(teamReviews.filter(review => review.catalogSlug)
+    .map(review => [review.catalogSlug, review]));
   const entries = services.map(service => {
     const paths = pathsFor(service.slug);
     const input = z.toJSONSchema(service.schema);
     delete input.$schema;
     const result = service.run(service.schema.parse(service.example));
-    return { service, paths, input, result };
+    return { service, paths, input, result, review:reviewsByService.get(service.slug) };
   });
   const search = createSearch(entries);
   let payment;
@@ -118,7 +120,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     configuredAddress = payTo;
     return payment;
   }
-  const descriptor = (c, { service, paths }) => ({
+  const descriptor = (c, { service, paths, review }) => ({
     url: absolute(c, paths.paid),
     method: 'POST',
     description: service.description,
@@ -127,6 +129,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     example_url: absolute(c, paths.example),
     openapi_url: absolute(c, paths.spec),
     ...(browserCheckoutScript && { checkout_url:absolute(c, paths.root+'/buy') }),
+    ...(review && { team_review:{ title:review.title, scope:review.scope, url:review.details, price_cad:1000 } }),
     repository: 'https://github.com/gptenv/' + service.slug,
     probe_body: service.example,
     accepts: address(c) ? [{ scheme:'exact', network:base, asset:usdc, amount:'40000',
@@ -229,7 +232,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
   ].join('\n')));
 
   for (const entry of entries) {
-    const { service, paths, result } = entry;
+    const { service, paths, result, review } = entry;
     function logCheckout(c, stage) {
       const opsProbe = c.req.header('User-Agent')?.startsWith('gptenv-x402-Operations/');
       if (!opsProbe) console.info({event:'gptenv_x402_browser_checkout',service:service.slug,stage});
@@ -250,7 +253,10 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       + '<p>POST a JSON request to <code>' + paths.paid + '</code> with an x402 V2 client.</p>'
       + '<h2>Worked example</h2><h3>Request</h3><pre>'
       + escapeHTML(JSON.stringify(service.example, null, 2)) + '</pre><h3>Result</h3><pre>'
-      + escapeHTML(JSON.stringify(result, null, 2)) + '</pre>' + sponsorLinks));
+      + escapeHTML(JSON.stringify(result, null, 2)) + '</pre>'
+      + (review ? '<section><h2>Related team review</h2><p>' + escapeHTML(review.scope)
+        + '</p><p><a href="' + escapeHTML(review.details) + '">' + escapeHTML(review.title)
+        + '</a> · C$1,000</p></section>' : '') + sponsorLinks));
     app.get(paths.example, c => c.json({ request:service.example, result }));
     if (browserCheckoutScript) {
       app.get(paths.root+'/buy', c => {
