@@ -241,6 +241,14 @@ test('CSV preflight buyers can reach the offline kit from the field-count servic
     assert.match(html, /<a href="\/commerce-kit">Offline commerce QA kit<\/a>/);
     assert.match(html, /49 USDC on Base/);
     assert.match(html, /local checks for CSV date and price formats and inventory exports/);
+    if (path.includes('/buy')) {
+      assert.match(html, /<details id="delimited-import">/);
+      assert.match(html, /<label for="delimited-content">/);
+      assert.match(html, /<label for="delimited-separator">/);
+      assert.match(html, /<label for="delimited-columns">/);
+    } else {
+      assert.match(html, /href="\/delimited-record-shape\/buy#delimited-import"/);
+    }
   }
 
   const other = await app.request(origin + '/animation-exposure-sheet', {}, env);

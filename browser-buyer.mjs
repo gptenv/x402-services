@@ -12,6 +12,8 @@ const result = form.querySelector('#comparison-output');
 const receiptLink = form.querySelector('#settlement-link');
 const invoiceImport = form.querySelector('#invoice-import');
 const buildInvoice = invoiceImport?.querySelector('button');
+const delimitedImport = form.querySelector('#delimited-import');
+const buildDelimited = delimitedImport?.querySelector('button');
 let quoted;
 let busy = false;
 let priorPayment = false;
@@ -20,6 +22,7 @@ function refreshButtons() {
   input.disabled = fill.disabled = preview.disabled = busy || priorPayment;
   pay.disabled = busy || priorPayment || !quoted;
   if (buildInvoice) buildInvoice.disabled = busy || priorPayment;
+  if (buildDelimited) buildDelimited.disabled = busy || priorPayment;
 }
 
 function update(message) {
@@ -57,6 +60,36 @@ if (invoiceImport) {
     } catch (error) {
       message.textContent = error.message;
     }
+  });
+}
+
+if (delimitedImport) {
+  if (location.hash === '#delimited-import') delimitedImport.open = true;
+  const contentField = delimitedImport.querySelector('#delimited-content');
+  const separatorField = delimitedImport.querySelector('#delimited-separator');
+  const columnsField = delimitedImport.querySelector('#delimited-columns');
+  const message = delimitedImport.querySelector('[role="status"]');
+  buildDelimited.addEventListener('click', () => {
+    quoted = undefined;
+    update('Check the price after preparing your request.');
+    const content = contentField.value;
+    const columns = columnsField.value.trim();
+    const expectedColumns = Number(columns);
+    if (content.length < 1 || content.length > 24000) {
+      message.textContent = 'Enter between 1 and 24,000 characters of delimited text.';
+      return;
+    }
+    if (columns && (!/^\d+$/.test(columns) || expectedColumns < 1 || expectedColumns > 300)) {
+      message.textContent = 'Enter a whole column count from 1 to 300, or leave it blank.';
+      return;
+    }
+    input.value = JSON.stringify({
+      content,
+      delimiter: separatorField.value,
+      ...(columns && { expected_columns: expectedColumns }),
+    }, null, 2);
+    message.textContent = 'Request JSON is ready to review.';
+    input.focus();
   });
 }
 

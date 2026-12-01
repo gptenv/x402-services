@@ -148,6 +148,22 @@ function checkout(c, service, paths, payTo, relatedOffers, receipt) {
         <button type="button" disabled>Prepare request JSON</button>
         <p role="status"></p>
       </details>` : ''}
+      ${service.slug === 'delimited-record-shape' ? `
+      <details id="delimited-import">
+        <summary>Prepare a request from CSV or TSV</summary>
+        <p>Paste up to 24,000 characters. This prepares JSON in your browser. Check price sends that request to the service.</p>
+        <label for="delimited-content">Delimited text</label><br>
+        <textarea id="delimited-content" rows="6" maxlength="24000" autocomplete="off" spellcheck="false"
+          style="width:100%;box-sizing:border-box;font:1rem monospace"></textarea><br>
+        <label for="delimited-separator">Delimiter</label>
+        <select id="delimited-separator"><option value=",">Comma (CSV)</option>
+          <option value="&#9;">Tab (TSV)</option><option value=";">Semicolon</option></select><br>
+        <label for="delimited-columns">Expected columns (optional)</label>
+        <input id="delimited-columns" inputmode="numeric" pattern="[0-9]+" size="5" autocomplete="off">
+        <p>Leave this blank to use the first record’s field count.</p>
+        <button type="button" disabled>Prepare request JSON</button>
+        <p role="status"></p>
+      </details>` : ''}
       <label for="comparison-request">Request JSON</label><br>
       <textarea id="comparison-request" rows="12" cols="68" autocomplete="off" spellcheck="false"
         style="width:100%;box-sizing:border-box;font:1rem monospace">${sample}</textarea>
@@ -479,7 +495,9 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       + (browserCheckoutScript ? '<p><a href="' + paths.root + '/buy">Pay with a browser wallet</a> · <a href="'
         + paths.root + '/buy?sample=1">Open example in checkout</a>'
         + (service.slug === 'invoice-three-way-match' ? ' · <a href="' + paths.root
-          + '/buy#invoice-import">Prepare from spreadsheet rows</a>' : '') + '</p>' : '')
+          + '/buy#invoice-import">Prepare from spreadsheet rows</a>' : '')
+        + (service.slug === 'delimited-record-shape' ? ' · <a href="' + paths.root
+          + '/buy#delimited-import">Prepare from CSV or TSV</a>' : '') + '</p>' : '')
       + paidDeliveryLink(paidDeliveryURL(c, service, paths))
       + teamPilotLinks + offlineKitLink
       + '<p>POST a JSON request to <code>' + paths.paid + '</code> with an x402 V2 client.</p>'
