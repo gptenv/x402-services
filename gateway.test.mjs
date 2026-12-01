@@ -64,6 +64,11 @@ test('storefront records bounded referral labels and excludes operations probes'
   const slug = services[0].slug;
 
   assert.equal((await app.request(origin + '/?q=private', {headers:source}, env)).status, 200);
+  for (const referral of ['https://allmcps.com/mcp/private?ignored=1', 'https://www.stunlist.com/listing/private?ignored=2']) {
+    assert.equal((await app.request(origin + '/', {
+      headers:{ ...source, Referer:referral },
+    }, env)).status, 200);
+  }
   assert.equal((await app.request(origin + '/' + slug + '/example', {
     headers:{ ...source, Referer:origin + '/' + slug },
   }, env)).status, 200);
@@ -87,6 +92,8 @@ test('storefront records bounded referral labels and excludes operations probes'
 
   assert.deepEqual(records, [
     {event:'gptenv_x402_storefront', stage:'search', source:'x402scan'},
+    {event:'gptenv_x402_storefront', stage:'home', source:'allmcps'},
+    {event:'gptenv_x402_storefront', stage:'home', source:'stunlist'},
     {event:'gptenv_x402_storefront', stage:'example', source:'internal', service:slug},
     {event:'gptenv_x402_browser_checkout', stage:'browser_page', source:'unknown', service:slug},
     {event:'gptenv_x402_browser_checkout', stage:'quote_request_invalid', source:'unknown', service:slug},
