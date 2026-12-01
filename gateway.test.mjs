@@ -59,6 +59,7 @@ test('each operating route publishes and quotes the correct canonical payment', 
     assert.equal(response.status,402,service.slug);
     const quote = decodePaymentRequiredHeader(response.headers.get('payment-required'));
     assert.equal(quote.resource.url,entry.url);
+    assert.deepEqual((await response.json()).extensions.bazaar.info.input.body, service.example, service.slug);
     assert.equal(quote.accepts[0].payTo,recipient);
     assert.equal(quote.accepts[0].network,'eip155:8453');
     assert.equal(quote.accepts[0].amount,'40000');

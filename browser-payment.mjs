@@ -23,7 +23,13 @@ export function verifyBrowserQuote(response, offer) {
       !Number.isInteger(terms.maxTimeoutSeconds) || terms.maxTimeoutSeconds < 1 || terms.maxTimeoutSeconds > 300) {
     throw new Error('The quote terms changed. No payment was requested.');
   }
-  return { x402Version: 2, resource: { url: offer.endpoint }, accepts: [terms] };
+  const bazaar = quote.extensions?.bazaar;
+  return {
+    x402Version: 2,
+    resource: { url: offer.endpoint },
+    accepts: [terms],
+    ...(bazaar?.info && bazaar?.schema ? { extensions: { bazaar } } : {}),
+  };
 }
 
 export async function signBrowserPayment(quote, provider) {

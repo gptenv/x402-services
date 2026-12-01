@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { accepts } from 'hono/accepts';
 import { bodyLimit } from 'hono/body-limit';
 import { cors } from 'hono/cors';
+import { safeBase64Decode } from '@x402/core/utils';
 import { HTTPFacilitatorClient } from '@x402/core/server';
 import { ExactEvmScheme } from '@x402/evm/exact/server';
 import { bazaarResourceServerExtension, declareDiscoveryExtension } from '@x402/extensions/bazaar';
@@ -229,7 +230,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
         const headers = new Headers(response.headers);
         headers.set('Content-Type','application/json; charset=utf-8');
         headers.set('Cache-Control','no-store');
-        return new Response(atob(headers.get('payment-required')), {status:402,headers});
+        return new Response(safeBase64Decode(headers.get('payment-required')), {status:402,headers});
       }
       if (response) return response;
       if (c.res.ok && c.res.headers.has('Payment-Response')) {

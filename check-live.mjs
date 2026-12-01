@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { validateDiscoveryExtension } from '@x402/extensions/bazaar';
 import { services } from './catalog.mjs';
 
 const host = 'https://gptenv-x402-catalog.defcronyke.workers.dev';
@@ -46,6 +47,10 @@ for (let index=0;index<services.length;index+=5) {
     assert.equal(quote.x402Version,2,service.slug);
     assert.equal(quote.resource.url,item.url,service.slug);
     assert.equal(quote.accepts.length,1,service.slug);
+    const discovery = quote.extensions?.bazaar;
+    assert.equal(validateDiscoveryExtension(discovery).valid,true,service.slug);
+    assert.equal(discovery.info.input.method,'POST',service.slug);
+    assert.deepEqual(discovery.info.input.body,service.example,service.slug);
     const [offer] = quote.accepts;
     assert.deepEqual([offer.network,offer.amount,offer.asset.toLowerCase(),offer.payTo.toLowerCase()],
       ['eip155:8453','40000',usdc,recipient],service.slug);

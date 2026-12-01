@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { decodePaymentSignatureHeader, encodePaymentRequiredHeader, encodePaymentResponseHeader } from '@x402/core/http';
+import { declareDiscoveryExtension } from '@x402/extensions/bazaar';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { settlementReceipt, signBrowserPayment, verifyBrowserQuote } from './browser-payment.mjs';
 
@@ -11,8 +12,14 @@ const terms = {
   scheme: 'exact', network: 'eip155:8453', amount: offer.amount, payTo: merchant, maxTimeoutSeconds: 60,
   asset: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913', extra: { name: 'USD Coin', version: '2' },
 };
-function unpaid(overrides = {}) {
-  const quote = { x402Version: 2, resource: { url: endpoint }, accepts: [{ ...terms, ...overrides }] };
+const bazaar = declareDiscoveryExtension({
+  bodyType: 'json',
+  inputSchema: { type: 'object', properties: { isBalanced: { type: 'boolean' } } },
+  input: { isBalanced: true },
+}).bazaar;
+
+function unpaid(overrides = {}, extensions) {
+  const quote = { x402Version: 2, resource: { url: endpoint }, accepts: [{ ...terms, ...overrides }], extensions };
   return new Response(null, { status: 402, headers: { 'Payment-Required': encodePaymentRequiredHeader(quote) } });
 }
 
@@ -40,10 +47,12 @@ test('a browser wallet signs a single exact USDC authorization without broadcast
     assert.equal(data.message.value, '20000');
     return account.signTypedData(data);
   }};
-  const quote = verifyBrowserQuote(unpaid(), offer);
+  const quote = verifyBrowserQuote(unpaid({}, { bazaar, ignoredExtension: { info: true } }), offer);
   const signed = decodePaymentSignatureHeader(await signBrowserPayment(quote, provider));
   assert.deepEqual(methods, ['eth_requestAccounts', 'eth_chainId', 'eth_signTypedData_v4']);
   assert.equal(signed.payload.authorization.value, terms.amount);
+  assert.equal(signed.resource.url, endpoint);
+  assert.deepEqual(signed.extensions, { bazaar });
   assert.match(signed.payload.signature, /^0x[0-9a-f]{130}$/i);
 
   let walletCalls = 0;
