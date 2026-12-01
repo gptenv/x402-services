@@ -15,6 +15,7 @@
 - [x402mpp.sh](https://x402mpp.sh/api/) accepted all 106 exact URLs into its crawl queue. [Lumière PayCheck](https://lumierepaycheck.org/sellers/add) acknowledged 79 exact routes after the December 1 retry and read all 106 seller test requests. It returned busy for another 21. Six remain outside its documented 100-route intake cap for one domain. [the402](https://the402.dev/submit) published six URLs before rate limiting subsequent submissions.
 - [Market402](https://market402.com/optin.json) records six routes with synthetic POST samples for paid-probe opt-in. Paid qualification awaits appearance in the public Bazaar catalog.
 - [Agent Control](https://agent-control.net/directory/agent_204ac5a461f2af92c93cab24) lists the storefront in its free pay-per-call directory.
+- [Index Agentica](https://github.com/Drudley/indexagentica/issues/71) has an open catalog submission with links to the free MCP and x402 discovery documents.
 - [Agent Bazaar bulk intake](https://github.com/SaylorInnovations/open-x402-bazaar/issues/11) received a request for all 106 endpoints after the automated intake returned an error. Publication is pending.
 - Participating search engines received the sitemap URLs through IndexNow. Check indexing separately.
 
@@ -30,7 +31,7 @@ Each custom POST costs **0.04 USDC on Base** using x402 V2 exact payments. Start
 
 Browser clients on another site can fetch the public OpenAPI, x402 catalog, and worked-example JSON, then read the payment quote and receipt headers from the paid POST.
 
-For a browser wallet, choose **Pay with a browser wallet** on the service page. Load the sample or paste a redacted request. **Check price** validates the request schema and makes an unsigned request. **Pay** asks your wallet to approve one payment and shows the Base receipt after settlement. The browser includes the provider’s Bazaar declaration with the payment payload so eligible purchases can support facilitator discovery.
+For a browser wallet, choose **Pay with a browser wallet** on the service page. Load the sample or paste a redacted request. **Check price** validates the request schema and makes an unsigned request. **Pay** asks your wallet to approve one payment and shows the Base receipt after settlement. The browser includes the provider’s Bazaar declaration in the payment payload. [PayAI Bazaar](https://docs.payai.network/x402/facilitators/bazaar) requires a first settled payment carrying that declaration to list a POST route.
 
 ### AgentCash CLI
 
