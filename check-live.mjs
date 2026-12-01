@@ -33,6 +33,7 @@ for (let index=0;index<services.length;index+=5) {
     const path = '/'+service.slug+'/v1/check';
     const item = resources.get(host+path);
     assert.equal(item.method,'POST',service.slug);
+    assert.equal(item.checkout_url,host+'/'+service.slug+'/buy',service.slug);
     assert.deepEqual(item.probe_body,service.example,service.slug);
     assert.deepEqual(declaration.requests[path].body,service.example,service.slug);
     assert.equal(api.paths[path].post['x-payment-info'].price.amount,'0.04',service.slug);
@@ -48,6 +49,10 @@ for (let index=0;index<services.length;index+=5) {
     const [offer] = quote.accepts;
     assert.deepEqual([offer.network,offer.amount,offer.asset.toLowerCase(),offer.payTo.toLowerCase()],
       ['eip155:8453','40000',usdc,recipient],service.slug);
+    const checkout = await fetch(item.checkout_url,{headers:{'User-Agent':ua},signal:AbortSignal.timeout(10000)});
+    assert.equal(checkout.status,200,service.slug);
+    const page = await checkout.text();
+    assert(page.includes('data-endpoint="'+item.url+'"') && page.includes('data-amount="40000"'),service.slug);
   }));
 }
 console.log(JSON.stringify({checked_at:new Date().toISOString(),verified_services:services.length,

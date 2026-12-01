@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { accepts } from 'hono/accepts';
 import { bodyLimit } from 'hono/body-limit';
 import { cors } from 'hono/cors';
 import { HTTPFacilitatorClient } from '@x402/core/server';
@@ -15,10 +16,36 @@ const escapeHTML = value => value.replace(/[&<>"']/g, char => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;',
 })[char]);
 
-function landing(c, title, content) {
+function landing(c, title, content, headers = {}, status = 200) {
   return c.html('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'
     + escapeHTML(title) + '</title><style>body{font:1rem/1.6 system-ui;color:#142b25;background:#f5f8f5;margin:auto;max-width:55rem;padding:2rem 1rem}a{color:#08765c}li{margin:.55rem 0}pre{background:#fff;overflow:auto;padding:1rem}code{overflow-wrap:anywhere}</style><main><h1>'
-    + escapeHTML(title) + '</h1>' + content + '</main></html>');
+    + escapeHTML(title) + '</h1>' + content + '</main></html>', status, headers);
+}
+
+function checkout(c, service, paths, payTo) {
+  const endpoint = new URL(paths.paid, c.req.url).href;
+  const example = new URL(paths.example, c.req.url).href;
+  return landing(c, service.name, `
+    <p><a href="${paths.root}">Service details</a></p>
+    <p><strong>0.04 USDC on Base</strong> for one request. Recipient <code>${payTo}</code>.</p>
+    <section id="buy-comparison" data-endpoint="${escapeHTML(endpoint)}" data-example="${escapeHTML(example)}"
+      data-recipient="${payTo}" data-price="0.04" data-amount="40000">
+      <label for="comparison-request">Request JSON</label><br>
+      <textarea id="comparison-request" rows="12" cols="68" autocomplete="off" spellcheck="false"
+        style="width:100%;box-sizing:border-box;font:1rem monospace"></textarea>
+      <p style="display:flex;flex-wrap:wrap;gap:.45rem"><button id="fill-sample" type="button">Load free example</button>
+      <button id="check-quote" type="button">Check price</button>
+      <button id="pay-for-comparison" type="button" disabled>Pay 0.04 USDC</button></p>
+      <p id="buyer-status" role="status">Wallet access starts when you choose Pay.</p>
+      <a id="settlement-link" hidden>View Base settlement</a>
+      <pre id="comparison-output" hidden></pre>
+    </section><style>button{min-height:44px;padding:.4rem .7rem;font:inherit}</style>
+    <script type="module" src="/assets/browser-buyer.js"></script>`, {
+    'Cache-Control':'no-store',
+    'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+    'Referrer-Policy':'no-referrer',
+    'X-Content-Type-Options':'nosniff',
+  });
 }
 
 const pathsFor = slug => ({
@@ -28,7 +55,7 @@ const pathsFor = slug => ({
   spec: '/' + slug + '/openapi.json',
 });
 
-export function createApp(services, { facilitatorUrl = 'https://facilitator.payai.network' } = {}) {
+export function createApp(services, { facilitatorUrl = 'https://facilitator.payai.network', browserCheckoutScript } = {}) {
   const app = new Hono();
   const address = c => /^0x[0-9a-f]{40}$/i.test(c.env?.PAY_TO ?? '') ? c.env.PAY_TO : null;
   const absolute = (c, path) => new URL(path, c.req.url).href;
@@ -63,6 +90,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     network: base,
     example_url: absolute(c, paths.example),
     openapi_url: absolute(c, paths.spec),
+    ...(browserCheckoutScript && { checkout_url:absolute(c, paths.root+'/buy') }),
     repository: 'https://github.com/gptenv/' + service.slug,
     probe_body: service.example,
     accepts: address(c) ? [{ scheme:'exact', network:base, asset:usdc, amount:'40000',
@@ -84,6 +112,12 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
   });
 
   app.get('/health', c => c.json({ status:'ok', services:entries.length }));
+  if (browserCheckoutScript) {
+    app.get('/assets/browser-buyer.js', c => c.body(browserCheckoutScript, 200, {
+      'Content-Type':'text/javascript; charset=utf-8',
+      'X-Content-Type-Options':'nosniff',
+    }));
+  }
   app.get('/', c => landing(c, 'gptenv x402 services',
     '<p>Use a free worked example to check the input and output. A custom request costs 0.04 USDC on Base.</p>'
       + '<p><a href="/.well-known/x402">x402 catalog</a> · <a href="mailto:jeremy@jeremycarter.ca">Support</a></p><ul>'
@@ -129,14 +163,31 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       '<p>' + escapeHTML(service.description) + '</p><p>Custom requests cost 0.04 USDC on Base.</p>'
       + '<p><a href="' + paths.example + '">Worked example</a> · <a href="' + paths.spec
       + '">OpenAPI</a> · <a href="https://github.com/gptenv/' + service.slug + '">Source and usage</a></p>'
+      + (browserCheckoutScript ? '<p><a href="' + paths.root + '/buy">Pay with a browser wallet</a></p>' : '')
       + '<p>POST a JSON request to <code>' + paths.paid + '</code> with an x402 V2 client.</p><h2>Example result</h2><pre>'
       + escapeHTML(JSON.stringify(result, null, 2)) + '</pre>'));
     app.get(paths.example, c => c.json({ request:service.example, result }));
+    if (browserCheckoutScript) {
+      app.get(paths.root+'/buy', c => {
+        const payTo = address(c);
+        return payTo ? checkout(c,service,paths,payTo) : c.text('Payment configuration unavailable.',503);
+      });
+    }
     app.get(paths.root + '/.well-known/x402', c => c.json({ x402Version:2,
       name:service.name, resources:[descriptor(c, entry)] }, address(c) ? 200 : 503));
     app.get(paths.spec, c => c.json(openAPI(c,[entry],service.name,service.description)));
-    app.get(paths.paid, c => c.json({ error:'Use POST with a JSON request.',
-      example_url:absolute(c, paths.example), openapi_url:absolute(c, paths.spec) }, 405, {Allow:'POST'}));
+    app.get(paths.paid, c => {
+      const headers = {Allow:'POST',Vary:'Accept'};
+      const preferred = accepts(c,{header:'Accept',supports:['application/json','text/html'],default:'application/json'});
+      if (browserCheckoutScript && preferred==='text/html') {
+        return landing(c, service.name, '<p>Use a JSON POST to get an x402 quote.</p><p><a href="'
+          + paths.root + '/buy">Pay with a browser wallet</a> · <a href="' + paths.example
+          + '">Worked example</a> · <a href="' + paths.spec + '">OpenAPI</a></p>', headers, 405);
+      }
+      return c.json({error:'Use POST with a JSON request.',
+        example_url:absolute(c,paths.example),openapi_url:absolute(c,paths.spec),
+        ...(browserCheckoutScript && {checkout_url:absolute(c,paths.root+'/buy')})},405,headers);
+    });
     app.post(paths.paid, async (c, next) => {
       const payTo = address(c);
       if (!payTo) return c.json({error:'Payment configuration unavailable.'},503);

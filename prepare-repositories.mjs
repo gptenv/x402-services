@@ -16,7 +16,8 @@ for (const service of services) {
   copyFileSync(new URL('./services/' + service.slug + '.mjs', import.meta.url), resolve(path, 'service.mjs'));
   copyFileSync(new URL('./gateway.mjs', import.meta.url), resolve(path, 'gateway.mjs'));
   put('worker.mjs', "import { createApp } from './gateway.mjs';\nimport service from './service.mjs';\n\nexport default createApp([service]);\n");
-  put('package.json', json({...packageTemplate, name:service.slug, version:'1.0.0', description:service.description}));
+  put('package.json', json({...packageTemplate, scripts:{test:'node --test'}, name:service.slug,
+    version:'1.0.0', description:service.description}));
   const lock = {...lockTemplate, name:service.slug, version:'1.0.0', packages:{
     ...lockTemplate.packages, '':{...lockTemplate.packages[''], name:service.slug, version:'1.0.0'},
   }};

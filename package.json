@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "build:browser": "esbuild browser-buyer.mjs --bundle --platform=browser --format=esm --target=es2022 --minify --outfile=generated/browser-buyer.js"
   },
   "dependencies": {
     "@x402/core": "2.30.0",
@@ -11,6 +12,10 @@
     "@x402/extensions": "2.30.0",
     "@x402/hono": "2.30.0",
     "hono": "4.13.23",
+    "viem": "2.58.8",
     "zod": "4.6.6"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
   }
 }

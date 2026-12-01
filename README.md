@@ -15,6 +15,8 @@
 
 Each custom POST costs **0.04 USDC on Base** using x402 V2 exact payments. Start with the free example on the service’s page. Its request can be sent unsigned to preview the payment terms. To buy a result, use a funded x402 V2 client. Verify the price, chain, and recipient before approving payment. Retain the settlement receipt before retrying a request with an uncertain outcome. The free examples use synthetic data.
 
+For a browser wallet, choose **Pay with a browser wallet** on the service page. Load the sample or paste a redacted request. **Check price** makes an unsigned request. **Pay** asks your wallet to approve one payment and shows the Base receipt after settlement.
+
 ## Develop and verify
 
 Use Node.js 22 or later. Run npm ci, node build-catalog.mjs, and node --test gateway.test.mjs. Each module supplies its own schema, pure operation, and expected worked result. The tests cover the worked results, unsigned quotes, invalid request handling, and a signed call using a simulated facilitator. The production Worker keeps the existing Base payout recipient in the PAY_TO binding. The endpoint constructor contains no wallet key.

@@ -8,6 +8,32 @@ const origin = 'https://catalog.test';
 const recipient = '0x' + '1'.repeat(40);
 const env = {PAY_TO:recipient};
 
+test('hosted checkout binds the exact example, price and paid route', async () => {
+  const service = services[0];
+  const path = '/' + service.slug;
+  const app = createApp([service], {browserCheckoutScript:'/* bundled checkout */'});
+  const landing = await app.request(origin + path, {}, env);
+  assert.match(await landing.text(), /Pay with a browser wallet/);
+  const checkout = await app.request(origin + path + '/buy', {}, env);
+  assert.equal(checkout.status, 200);
+  assert.equal(checkout.headers.get('Cache-Control'), 'no-store');
+  assert.match(checkout.headers.get('Content-Security-Policy'), /connect-src 'self'/);
+  const html = await checkout.text();
+  assert(html.includes('data-endpoint="' + origin + path + '/v1/check"'));
+  assert(html.includes('data-example="' + origin + path + '/example"'));
+  assert(html.includes('data-amount="40000"'));
+  assert.equal((await app.request(origin + path + '/buy')).status, 503);
+  const example = await (await app.request(origin + path + '/.well-known/x402', {}, env)).json();
+  assert.equal(example.resources[0].checkout_url, origin + path + '/buy');
+  const browser = await app.request(origin + path + '/v1/check', {headers:{Accept:'text/html'}}, env);
+  assert.equal(browser.status,405);
+  assert.equal(browser.headers.get('Allow'),'POST');
+  assert.match(await browser.text(), /Pay with a browser wallet/);
+  const api = await app.request(origin + path + '/v1/check', {headers:{Accept:'application/json'}}, env);
+  assert.equal(api.status,405);
+  assert.equal((await api.json()).checkout_url,origin + path + '/buy');
+});
+
 for (const service of services) {
   test(service.slug + ' produces its independently specified example result', () => {
     assert.deepEqual(service.run(service.schema.parse(service.example)), service.expected);
