@@ -331,3 +331,15 @@ test('CSV preflight buyers can reach the offline kit from the field-count servic
   const page = await noKit.request(origin + '/delimited-record-shape', {}, env);
   assert.doesNotMatch(await page.text(), /Offline commerce QA kit/);
 });
+
+test('links the GitHub Actions importer from the CI budget service and checkout', async () => {
+  const app = createApp(services, { browserCheckoutScript: '/* test */' });
+  const guide = /href="https:\/\/github\.com\/gptenv\/ci-critical-path-budget#import-timings-from-github-actions"/;
+  for (const path of ['/ci-critical-path-budget', '/ci-critical-path-budget/buy']) {
+    const response = await app.request(origin + path, {}, env);
+    assert.equal(response.status, 200);
+    assert.match(await response.text(), guide);
+  }
+  const unrelated = await app.request(origin + '/animation-exposure-sheet/buy', {}, env);
+  assert.doesNotMatch(await unrelated.text(), guide);
+});

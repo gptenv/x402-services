@@ -545,7 +545,9 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       : '';
     const workflowLink = service.slug === 'delimited-record-shape'
       ? '<p>Using n8n? <a href="https://github.com/gptenv/delimited-record-shape/releases/tag/n8n-preview-v1">Download the free workflow</a> to preview a quote with the worked example.</p>'
-      : '';
+      : service.slug === 'ci-critical-path-budget'
+        ? '<p><a href="https://github.com/gptenv/ci-critical-path-budget#import-timings-from-github-actions">Import timings from GitHub Actions</a>. Prepare a request locally from a completed run.</p>'
+        : '';
     function logCheckout(c, stage) {
       logStorefront(c, 'gptenv_x402_browser_checkout', stage, service.slug);
     }
