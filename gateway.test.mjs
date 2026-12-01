@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { decodePaymentRequiredHeader } from '@x402/core/http';
+import { createApp } from './gateway.mjs';
+import { services } from './catalog.mjs';
+
+const origin = 'https://catalog.test';
+const recipient = '0x' + '1'.repeat(40);
+const env = {PAY_TO:recipient};
+
+for (const service of services) {
+  test(service.slug + ' produces its independently specified example result', () => {
+    assert.deepEqual(service.run(service.schema.parse(service.example)), service.expected);
+  });
+}
+
+test('each operating route publishes and quotes the correct canonical payment', async t => {
+  t.mock.method(globalThis, 'fetch', async url => {
+    const target = new URL(url);
+    assert.equal(target.pathname, '/supported');
+    return Response.json({kinds:[{x402Version:2,scheme:'exact',network:'eip155:8453'}],extensions:[],signers:{}});
+  });
+  const app = createApp(services);
+  const catalog = await (await app.request(origin+'/.well-known/x402',{},env)).json();
+  assert.equal(catalog.resources.length,services.length);
+  assert.equal(new Set(catalog.resources.map(entry=>entry.url)).size,services.length);
+  for (const [i, service] of services.entries()) {
+    const entry = catalog.resources[i];
+    const example = await (await app.request(entry.example_url,{},env)).json();
+    assert.deepEqual(example,{request:service.example,result:service.expected});
+    const response = await app.request(entry.url,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(entry.probe_body)},env);
+    assert.equal(response.status,402,service.slug);
+    const quote = decodePaymentRequiredHeader(response.headers.get('payment-required'));
+    assert.equal(quote.resource.url,entry.url);
+    assert.equal(quote.accepts[0].payTo,recipient);
+    assert.equal(quote.accepts[0].network,'eip155:8453');
+    assert.equal(quote.accepts[0].amount,'40000');
+    assert.equal(entry.accepts[0].asset.toLowerCase(),quote.accepts[0].asset.toLowerCase());
+    const invalid = await app.request(entry.url,{method:'POST',
+      headers:{'Content-Type':'application/json','Payment-Signature':'malformed'},
+      body:'{}'},env);
+    assert.equal(invalid.status,400,service.slug);
+  }
+  assert.equal((await app.request(catalog.resources[0].url,{method:'POST'},{})).status,503);
+});
+
+test('valid signed work is returned only after a successful simulated settlement', async t => {
+  const {x402Client} = await import('@x402/core/client');
+  const {encodePaymentSignatureHeader,decodePaymentResponseHeader} = await import('@x402/core/http');
+  const {ExactEvmScheme} = await import('@x402/evm/exact/client');
+  const {generatePrivateKey,privateKeyToAccount} = await import('viem/accounts');
+  const buyer = privateKeyToAccount(generatePrivateKey());
+  const client = new x402Client().register('eip155:8453',new ExactEvmScheme(buyer));
+  const app = createApp(services);
+  const service = services[0];
+  const endpoint = origin+'/'+service.slug+'/v1/check';
+  const tx = '0x'+'2'.repeat(64);
+  let settled = false;
+  t.mock.method(console,'info',()=>{});
+  t.mock.method(globalThis,'fetch',async (url,options) => {
+    const path = new URL(url).pathname;
+    if(path==='/supported') return Response.json({kinds:[{x402Version:2,scheme:'exact',network:'eip155:8453'}],extensions:[],signers:{}});
+    const {paymentRequirements} = JSON.parse(options.body);
+    assert.equal(paymentRequirements.payTo,recipient);
+    assert.equal(paymentRequirements.amount,'40000');
+    if(path==='/verify') return Response.json({isValid:true,payer:buyer.address});
+    assert.equal(path,'/settle');
+    settled = true;
+    return Response.json({success:true,transaction:tx,network:'eip155:8453',payer:buyer.address});
+  });
+  const headers = {'Content-Type':'application/json'};
+  const body = JSON.stringify(service.example);
+  const quoteResponse = await app.request(endpoint,{method:'POST',headers,body},env);
+  const quote = decodePaymentRequiredHeader(quoteResponse.headers.get('Payment-Required'));
+  const payload = await client.createPaymentPayload(quote);
+  const response = await app.request(endpoint,{method:'POST',
+    headers:{...headers,'Payment-Signature':encodePaymentSignatureHeader(payload)},body},env);
+  assert.equal(response.status,200);
+  assert(settled);
+  assert.equal(decodePaymentResponseHeader(response.headers.get('Payment-Response')).transaction,tx);
+  assert.deepEqual(await response.json(),service.expected);
+});
+
+test('one facilitator initialization serves all routes on the same payout address', async t => {
+  let supportRequests = 0;
+  t.mock.method(globalThis, 'fetch', async url => {
+    assert.equal(new URL(url).pathname, '/supported');
+    supportRequests++;
+    return Response.json({kinds:[{x402Version:2,scheme:'exact',network:'eip155:8453'}],extensions:[],signers:{}});
+  });
+  const app = createApp(services.slice(0,3));
+  for (const service of services.slice(0,3)) {
+    const response = await app.request(origin+'/'+service.slug+'/v1/check',
+      {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(service.example)},env);
+    assert.equal(response.status,402);
+  }
+  assert.equal(supportRequests,1);
+});

@@ -1,0 +1,14 @@
+{
+  "name": "gptenv-x402-catalog",
+  "private": true,
+  "type": "module",
+  "scripts": {"test": "node --test"},
+  "dependencies": {
+    "@x402/core": "2.30.0",
+    "@x402/evm": "2.30.0",
+    "@x402/extensions": "2.30.0",
+    "@x402/hono": "2.30.0",
+    "hono": "4.13.7",
+    "zod": "4.6.6"
+  }
+}

@@ -1,0 +1,19 @@
+# gptenv x402 service catalog
+
+106 task-specific APIs for software delivery, data operations, research, publishing, commerce, logistics, education, and creative production. Every service has its own public GitHub repository with a deterministic implementation, request schema, test, and synthetic example.
+
+[Live storefront](https://gptenv-x402-catalog.defcronyke.workers.dev/) · [Service and repository index](CATALOG.md) · [OpenAPI](https://gptenv-x402-catalog.defcronyke.workers.dev/openapi.json) · [x402 catalog](https://gptenv-x402-catalog.defcronyke.workers.dev/.well-known/x402)
+
+## Buy a comparison
+
+Each custom POST costs **0.04 USDC on Base** using x402 V2 exact payments. Start with the free example on the service’s page. Its request can be sent unsigned to preview the payment terms. To buy a result, use a funded x402 V2 client. Verify the price, chain, and recipient before approving payment. Retain the settlement receipt before retrying a request with an uncertain outcome. The free examples use synthetic data.
+
+## Develop and verify
+
+Use Node.js 22 or later. Run npm ci, node build-catalog.mjs, and node --test gateway.test.mjs. Each module supplies its own schema, pure operation, and expected worked result. The tests cover the worked results, unsigned quotes, invalid request handling, and a signed call using a simulated facilitator. The production Worker keeps the existing Base payout recipient in the PAY_TO binding. The endpoint constructor contains no wallet key.
+
+Run node check-live.mjs to verify every deployed example, OpenAPI operation, and unsigned payment quote. The check compares the exact price, token, chain, and recipient with the existing Release and Data QA catalog. It sends no signed calls.
+
+For local repository packaging, run node prepare-repositories.mjs and then python3 publish-repositories.py with the selected service slugs. The publisher requires GitHub access to gptenv, checks live terms before publication, and verifies the public source and example against the local copies.
+
+[Support](mailto:jeremy@jeremycarter.ca)

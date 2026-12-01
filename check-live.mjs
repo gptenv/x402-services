@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import { services } from './catalog.mjs';
+
+const host = 'https://gptenv-x402-catalog.defcronyke.workers.dev';
+const baseline = 'https://release-data-qa.defcronyke.workers.dev/.well-known/x402';
+const ua = 'gptenv-x402-Operations/1.0';
+const usdc = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913';
+async function request(url, body) {
+  const headers = {'User-Agent':ua};
+  if (body !== undefined) headers['Content-Type']='application/json';
+  const response = await fetch(url, {method:body===undefined?'GET':'POST',headers,
+    body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(10000)});
+  return [response,await response.json()];
+}
+const [old,catalog,api,declaration] = await Promise.all([
+  baseline,host+'/.well-known/x402',host+'/openapi.json',host+'/.well-known/paycheck.json',
+].map(async url=>{
+  const [res,data] = await request(url);
+  assert.equal(res.status,200,url);
+  return data;
+}));
+const addresses = new Set(old.resources.flatMap(route=>route.accepts.map(offer=>offer.payTo.toLowerCase())));
+assert.equal(addresses.size,1);
+const recipient = [...addresses][0];
+assert.equal(catalog.resources.length,services.length);
+assert.equal(Object.keys(api.paths).length,services.length);
+assert.deepEqual(declaration.payTo.map(value=>value.toLowerCase()),[recipient]);
+const resources = new Map(catalog.resources.map(item=>[item.url,item]));
+assert.equal(resources.size,services.length);
+
+for (let index=0;index<services.length;index+=5) {
+  await Promise.all(services.slice(index,index+5).map(async service=>{
+    const path = '/'+service.slug+'/v1/check';
+    const item = resources.get(host+path);
+    assert.equal(item.method,'POST',service.slug);
+    assert.deepEqual(item.probe_body,service.example,service.slug);
+    assert.deepEqual(declaration.requests[path].body,service.example,service.slug);
+    assert.equal(api.paths[path].post['x-payment-info'].price.amount,'0.04',service.slug);
+    const [response,example] = await request(item.example_url);
+    assert.equal(response.status,200,service.slug);
+    assert.deepEqual(example,{request:service.example,result:service.expected},service.slug);
+    const [probe,quote] = await request(item.url,example.request);
+    assert.equal(probe.status,402,service.slug);
+    assert(probe.headers.has('Payment-Required'),service.slug);
+    assert.equal(quote.x402Version,2,service.slug);
+    assert.equal(quote.resource.url,item.url,service.slug);
+    assert.equal(quote.accepts.length,1,service.slug);
+    const [offer] = quote.accepts;
+    assert.deepEqual([offer.network,offer.amount,offer.asset.toLowerCase(),offer.payTo.toLowerCase()],
+      ['eip155:8453','40000',usdc,recipient],service.slug);
+  }));
+}
+console.log(JSON.stringify({checked_at:new Date().toISOString(),verified_services:services.length,
+  amount_micros:40000,network:'eip155:8453',matches_published_recipient:true,signed_payments_sent:0}));
