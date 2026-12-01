@@ -27,6 +27,10 @@ const paidDeliveryReceipts = new Map([
   ['delimited-record-shape', 'rcpt_d112fe6dd6b54f1b99b2'],
 ]);
 const paidDeliveryOrigin = 'https://gptenv-x402-catalog.defcronyke.workers.dev';
+const n8nPreviewTags = new Map([
+  ['delimited-record-shape', 'n8n-preview-v1'],
+  ['invoice-three-way-match', 'n8n-invoice-preview-v1'],
+]);
 const payapiVerifiedListings = new Map([
   ['archive-custody-replay', 'archive-custody-replay'],
   ['caption-timeline-qa', 'caption-timeline-qa'],
@@ -543,8 +547,10 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       ? '<p>The '
         + '<a href="' + escapeHTML(commerceKitPath) + '">Offline commerce QA kit</a> includes local checks for CSV date and price formats and inventory exports. The ZIP costs 49 USDC on Base.</p>'
       : '';
-    const workflowLink = service.slug === 'delimited-record-shape'
-      ? '<p>Using n8n? <a href="https://github.com/gptenv/delimited-record-shape/releases/tag/n8n-preview-v1">Download the free workflow</a> to preview a quote with the worked example.</p>'
+    const n8nPreviewTag = n8nPreviewTags.get(service.slug);
+    const workflowLink = n8nPreviewTag
+      ? '<p>Using n8n? <a href="https://github.com/gptenv/' + service.slug + '/releases/tag/' + n8nPreviewTag
+        + '">Download the free workflow</a> to preview a quote with the worked example.</p>'
       : service.slug === 'ci-critical-path-budget'
         ? '<p><a href="https://github.com/gptenv/ci-critical-path-budget#import-timings-from-github-actions">Import timings from GitHub Actions</a>. Prepare a request locally from a completed run.</p>'
         : '';

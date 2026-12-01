@@ -343,3 +343,21 @@ test('links the GitHub Actions importer from the CI budget service and checkout'
   const unrelated = await app.request(origin + '/animation-exposure-sheet/buy', {}, env);
   assert.doesNotMatch(await unrelated.text(), guide);
 });
+
+test('links each n8n workflow from its service and checkout', async () => {
+  const app = createApp(services, { browserCheckoutScript: '/* test */' });
+  const tags = new Map([
+    ['invoice-three-way-match', 'n8n-invoice-preview-v1'],
+    ['delimited-record-shape', 'n8n-preview-v1'],
+  ]);
+  for (const [slug, tag] of tags) {
+    const link = `href="https://github.com/gptenv/${slug}/releases/tag/${tag}"`;
+    for (const suffix of ['', '/buy']) {
+      const response = await app.request(origin + '/' + slug + suffix, {}, env);
+      assert.equal(response.status, 200);
+      assert.ok((await response.text()).includes(link), slug + suffix);
+    }
+  }
+  const other = await app.request(origin + '/animation-exposure-sheet/buy', {}, env);
+  assert.doesNotMatch(await other.text(), /n8n-(?:invoice-)?preview-v1/);
+});
