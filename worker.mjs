@@ -4,5 +4,9 @@ import { services } from './catalog.mjs';
 import { registerCatalogMcp } from './catalog-mcp.mjs';
 import { teamReviews } from './team-reviews.mjs';
 import browserCheckoutScript from './generated/browser-buyer.js';
+import server from './server.json';
 
-export default createApp(services, { browserCheckoutScript, registerCatalogMcp, teamReviews });
+const app = createApp(services, { browserCheckoutScript, registerCatalogMcp, teamReviews });
+app.get('/.well-known/mcp.json', c => c.json(server));
+
+export default app;
