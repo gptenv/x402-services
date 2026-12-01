@@ -41,6 +41,8 @@ test('kit quotes 49 USDC and delivers bytes only after settlement', async t => {
   }),env);
   const checkoutPage = await page.text();
   assert.match(checkoutPage, /Command-line checkout/);
+  assert.match(checkoutPage, /id="verify-download"/);
+  assert.equal(checkoutPage.match(/Expected SHA-256<\/p><code[^>]*>([a-f0-9]{64})<\/code>/)?.[1], archiveDigest);
   assert.match(checkoutPage, /https:\/\/shieldz\.cash\/unlock\/AF6Xu2uRdZeAy5FP6852">Buy through Shieldz for US\$49/);
   const operations = await app.fetch(new Request(endpoint, {
     headers:{'X-Gptenv-Checkout':'browser','User-Agent':'gptenv-x402-Operations/1.0'},

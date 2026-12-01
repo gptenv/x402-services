@@ -116,6 +116,12 @@ export function createKitApp({browserScript, facilitatorUrl = 'https://facilitat
         <p>The synthetic inventory export reports one missing event, one unexpected event, one changed event, and one duplicate target row. For event <code>evt-03</code>, the location changed from <code>VAN</code> to <code>TOR</code> and the quantity delta changed from <code>10</code> to <code>8</code>.</p>
       </details>
       <p><strong>49 USDC on Base</strong> for an immediate ZIP download.</p>${checkout}
+      <details id="verify-download">
+        <summary>Verify the direct download</summary>
+        <p>The archive contains two check scripts, four synthetic CSV files, a smoke test, a README, and a sign-off worksheet.</p>
+        <p>Browser checkout verifies the SHA-256 checksum before offering the ZIP. To check the file yourself, run <code>shasum -a 256 ${filename}</code> on macOS or <code>sha256sum ${filename}</code> on Linux.</p>
+        <p>Expected SHA-256</p><code style="overflow-wrap:anywhere">${archiveDigest}</code>
+      </details>
       <p><a href="${shieldz}">Buy through Shieldz for US$49</a> · <a href="${escrow}">Order on WURK for US$49 with chat delivery</a> · <a href="${commandLine}">Command-line checkout</a> · <a href="${openapiPath}">API instructions</a> · <a href="${support}">Support</a></p></main></html>`, 200, security);
   });
   if (prefix) app.get(prefix + '/', c => c.redirect(root, 308));
