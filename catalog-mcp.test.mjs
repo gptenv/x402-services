@@ -7,7 +7,7 @@ import { registerCatalogMcp } from './catalog-mcp.mjs';
 import { createApp } from './gateway.mjs';
 import { teamReviews } from './team-reviews.mjs';
 
-const origin = 'https://catalog.test';
+const origin = 'https://gptenv-x402-catalog.defcronyke.workers.dev';
 const slug = 'invoice-three-way-match';
 const env = { PAY_TO: '0x' + '1'.repeat(40) };
 
@@ -45,6 +45,13 @@ test('MCP clients can discover services and inspect the canonical example withou
     assert.equal(service.checkout_url, origin + '/' + slug + '/buy');
     assert.equal(service.price_usdc, '0.04');
     assert.equal(service.network, 'eip155:8453');
+    const receipt = new URL(service.http_paid_verification_url);
+    assert.equal(receipt.origin + receipt.pathname, 'https://lumierepaycheck.org/v1/test-receipts');
+    assert.equal(receipt.searchParams.get('id'), 'rcpt_ba7517b34d544ed6a20c');
+    assert.equal(receipt.searchParams.get('url'), service.endpoint);
+    const discovery = await (await app.request(origin + '/.well-known/x402', {}, env)).json();
+    assert.equal(discovery.resources.find(item => item.url === service.endpoint).http_paid_verification_url, receipt.href);
+    assert.equal(discovery.resources.find(item => item.url.includes('/animation-exposure-sheet/')).http_paid_verification_url, undefined);
     assert.deepEqual(service.example.request, expected.example);
     assert.deepEqual(service.example.result, expected.expected);
     assert.equal(service.team_review.price_cad, 1000);
@@ -64,6 +71,7 @@ test('MCP clients can discover services and inspect the canonical example withou
       const html = await page.text();
       assert.ok(html.includes(pilotLink));
       assert.ok(html.includes(reportLink));
+      assert.ok(html.includes(receipt.href.replaceAll('&', '&amp;')));
       const request = html.search(/<h2>Worked example|id="comparison-request"/);
       assert.ok(request > html.indexOf(pilotLink));
       assert.ok(request > html.indexOf(reportLink));

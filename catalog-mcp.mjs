@@ -15,12 +15,13 @@ export function registerCatalogMcp(app, entries, describe, search, commerceKitPa
 
   function summary(c, entry) {
     const { url, method, description, price_usdc, network, example_url, openapi_url,
-      checkout_url, repository, team_review } = describe(c, entry);
+      checkout_url, repository, team_review, http_paid_verification_url } = describe(c, entry);
     const { slug, name, category } = entry.service;
     return {
       slug, name, category, description, endpoint: url, method, price_usdc, network,
       example_url, openapi_url, checkout_url, repository,
       ...(team_review && { team_review }),
+      ...(http_paid_verification_url && { http_paid_verification_url }),
     };
   }
 

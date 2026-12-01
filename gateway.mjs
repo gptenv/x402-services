@@ -24,6 +24,23 @@ const paidDeliveryReceipts = new Map([
   ['invoice-three-way-match', 'rcpt_ba7517b34d544ed6a20c'],
   ['archive-custody-replay', 'rcpt_9af5a0b13af64f42bed9'],
 ]);
+const paidDeliveryOrigin = 'https://gptenv-x402-catalog.defcronyke.workers.dev';
+
+function paidDeliveryURL(c, service, paths) {
+  const id = paidDeliveryReceipts.get(service.slug);
+  const endpoint = new URL(paths.paid, c.req.url);
+  if (!id || endpoint.origin !== paidDeliveryOrigin) return;
+  const receipt = new URL('https://lumierepaycheck.org/v1/test-receipts');
+  receipt.searchParams.set('id', id);
+  receipt.searchParams.set('url', endpoint.href);
+  return receipt.href;
+}
+
+function paidDeliveryLink(url) {
+  return url ? '<p>Lumière PayCheck verified paid delivery on Base. <a href="'
+    + escapeHTML(url) + '">View the signed test receipt</a>.</p>' : '';
+}
+
 const sponsorLinks = '<p>Support catalog maintenance through GitHub Sponsors. '
   + '<a href="https://github.com/sponsors/gptenv">Sponsor gptenv</a> · '
   + '<a href="https://github.com/sponsors/defcron">Sponsor Jeremy Carter</a></p>';
@@ -104,7 +121,7 @@ function landing(c, title, content, headers = {}, status = 200) {
     + escapeHTML(title) + '</h1>' + content + '</main></html>', status, headers);
 }
 
-function checkout(c, service, paths, payTo, teamPilotLinks) {
+function checkout(c, service, paths, payTo, teamPilotLinks, receipt) {
   const endpoint = new URL(paths.paid, c.req.url).href;
   const example = new URL(paths.example, c.req.url).href;
   const sample = c.req.query('sample') === '1'
@@ -113,6 +130,7 @@ function checkout(c, service, paths, payTo, teamPilotLinks) {
   return landing(c, service.name, `
     <p><a href="${paths.root}">Service details</a> · <a href="${paths.spec}">Request schema</a></p>
     <p><strong>0.04 USDC on Base</strong> for one request. Recipient <code>${payTo}</code>.</p>
+    ${paidDeliveryLink(receipt)}
     ${teamPilotLinks}
     <section id="buy-comparison" data-endpoint="${escapeHTML(endpoint)}" data-example="${escapeHTML(example)}"
       data-recipient="${payTo}" data-price="0.04" data-amount="40000">
@@ -210,21 +228,25 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     configuredAddress = payTo;
     return payment;
   }
-  const descriptor = (c, { service, paths, review }) => ({
-    url: absolute(c, paths.paid),
-    method: 'POST',
-    description: service.description,
-    price_usdc: price,
-    network: base,
-    example_url: absolute(c, paths.example),
-    openapi_url: absolute(c, paths.spec),
-    ...(browserCheckoutScript && { checkout_url:absolute(c, paths.root+'/buy') }),
-    ...(review && { team_review:{ title:review.title, scope:review.scope, url:review.details, price_cad:1000 } }),
-    repository: 'https://github.com/gptenv/' + service.slug,
-    probe_body: service.example,
-    accepts: address(c) ? [{ scheme:'exact', network:base, asset:usdc, amount:'40000',
-      payTo:address(c), maxTimeoutSeconds:60, extra:{ name:'USD Coin', version:'2' } }] : [],
-  });
+  const descriptor = (c, { service, paths, review }) => {
+    const receipt = paidDeliveryURL(c, service, paths);
+    return {
+      url: absolute(c, paths.paid),
+      method: 'POST',
+      description: service.description,
+      price_usdc: price,
+      network: base,
+      example_url: absolute(c, paths.example),
+      openapi_url: absolute(c, paths.spec),
+      ...(browserCheckoutScript && { checkout_url:absolute(c, paths.root+'/buy') }),
+      ...(review && { team_review:{ title:review.title, scope:review.scope, url:review.details, price_cad:1000 } }),
+      ...(receipt && { http_paid_verification_url:receipt }),
+      repository: 'https://github.com/gptenv/' + service.slug,
+      probe_body: service.example,
+      accepts: address(c) ? [{ scheme:'exact', network:base, asset:usdc, amount:'40000',
+        payTo:address(c), maxTimeoutSeconds:60, extra:{ name:'USD Coin', version:'2' } }] : [],
+    };
+  };
   const openAPI = (c, items, title, description) => ({
     openapi:'3.1.0',
     info:{title,version:'1.0.0',description,contact:{email:'jeremy@jeremycarter.ca'}},
@@ -438,7 +460,6 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     app.use(paths.paid, cors({ allowMethods:['POST'], allowHeaders:['Content-Type','Payment-Signature',checkoutHeader],
       exposeHeaders:['Payment-Required','Payment-Response'] }));
     app.use(paths.paid, bodyLimit({ maxSize:131072 }));
-    const receipt = paidDeliveryReceipts.get(service.slug);
     app.get(paths.root, logVisit('service', service.slug), c => landing(c, service.name,
       '<p>' + escapeHTML(service.description) + '</p><p>Custom requests cost 0.04 USDC on Base.</p>'
       + '<p><a href="' + paths.example + '">Download example JSON</a> · <a href="' + paths.spec
@@ -447,8 +468,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
         + paths.root + '/buy?sample=1">Open example in checkout</a>'
         + (service.slug === 'invoice-three-way-match' ? ' · <a href="' + paths.root
           + '/buy#invoice-import">Prepare from spreadsheet rows</a>' : '') + '</p>' : '')
-      + (receipt ? '<p>Lumière PayCheck verified paid delivery on Base. <a href="https://lumierepaycheck.org/v1/test-receipts?id='
-        + receipt + '&amp;url=' + encodeURIComponent(absolute(c, paths.paid)) + '">View the signed test receipt</a>.</p>' : '')
+      + paidDeliveryLink(paidDeliveryURL(c, service, paths))
       + teamPilotLinks
       + '<p>POST a JSON request to <code>' + paths.paid + '</code> with an x402 V2 client.</p>'
       + '<h2>Worked example</h2><h3>Request</h3><pre>'
@@ -463,7 +483,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
         const payTo = address(c);
         if (!payTo) return c.text('Payment configuration unavailable.',503);
         logCheckout(c, 'page');
-        return checkout(c,service,paths,payTo,teamPilotLinks);
+        return checkout(c,service,paths,payTo,teamPilotLinks,paidDeliveryURL(c, service, paths));
       });
     }
     app.get(paths.root + '/.well-known/x402', c => c.json({ x402Version:2,
