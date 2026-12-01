@@ -72,7 +72,7 @@ export function registerCatalogMcp(app, entries, describe, search, commerceKitPa
           method: 'GET', endpoint: checkout + '/v1/download', checkout_url: checkout,
           price_usdc: kitOffer.price, network: kitOffer.network, asset: kitOffer.asset, amount: kitOffer.amount,
           pay_to: /^0x[0-9a-f]{40}$/i.test(c.env?.PAY_TO ?? '') ? c.env.PAY_TO : null,
-          openapi_url: checkout + '/openapi.json', escrow_url: kitOffer.escrow, shieldz_url: kitOffer.shieldz,
+          example_url: checkout + '/example', openapi_url: checkout + '/openapi.json', escrow_url: kitOffer.escrow, shieldz_url: kitOffer.shieldz,
           delivery: 'The paid response is a ZIP. Verify its checksum and retain the settlement receipt.',
         });
       });

@@ -1,0 +1,67 @@
+{
+  "synthetic": true,
+  "locale": {
+    "inputs": {
+      "en-US": "item_id,start_date,unit_price\n001,03/04/2026,\"1,250.50\"\n002,12/05/2026,99.00\n",
+      "de-DE": "item_id;start_date;unit_price\n001;04.03.2026;1.250,50\n002;05.12.2026;99,00\n"
+    },
+    "expected_for_both": {
+      "records": [
+        {
+          "item_id": "001",
+          "start_date": "2026-03-04",
+          "unit_price": "1250.50"
+        },
+        {
+          "item_id": "002",
+          "start_date": "2026-12-05",
+          "unit_price": "99.00"
+        }
+      ],
+      "errors": []
+    }
+  },
+  "inventory": {
+    "source_csv": "event_id,sku,location,delta\nevt-01,0007,TOR,+5\nevt-02,0012,TOR,-2\nevt-03,0040,VAN,+10\n",
+    "target_csv": "event_id,sku,location,delta\nevt-01,0007,TOR,5\nevt-03,0040,TOR,8\nevt-03,0040,TOR,8\nevt-04,0050,VAN,1\n",
+    "expected": {
+      "missing": [
+        {
+          "event_id": "evt-02",
+          "source_line": 3
+        }
+      ],
+      "unexpected": [
+        {
+          "event_id": "evt-04",
+          "target_line": 5
+        }
+      ],
+      "changed": [
+        {
+          "event_id": "evt-03",
+          "source_line": 4,
+          "target_line": 3,
+          "fields": {
+            "location": {
+              "source": "VAN",
+              "target": "TOR"
+            },
+            "delta": {
+              "source": 10,
+              "target": 8
+            }
+          }
+        }
+      ],
+      "source_duplicates": [],
+      "target_duplicates": [
+        {
+          "event_id": "evt-03",
+          "first_line": 3,
+          "line": 4
+        }
+      ]
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import workedExample from './example.json' with { type: 'json' };
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { safeBase64Decode } from '@x402/core/utils';
@@ -38,6 +39,7 @@ export function createKitApp({browserScript, facilitatorUrl = 'https://facilitat
   const path = prefix + '/v1/download';
   const scriptPath = prefix + '/assets/buyer.js';
   const openapiPath = prefix + '/openapi.json';
+  const examplePath = prefix + '/example';
   let activePayment;
   let archive;
 
@@ -88,6 +90,7 @@ export function createKitApp({browserScript, facilitatorUrl = 'https://facilitat
         price_usdc:price, network,
         accepts:[{scheme:'exact',network,asset,amount,payTo:recipient}],
         checkout_url:new URL(root,requestUrl).href, openapi_url:new URL(openapiPath,requestUrl).href,
+        example_url:new URL(examplePath,requestUrl).href,
       },
     };
   }
@@ -110,6 +113,7 @@ export function createKitApp({browserScript, facilitatorUrl = 'https://facilitat
       <style>body{max-width:45rem;margin:3rem auto;padding:0 1rem;color:#17312a;background:#f4f8f5;font:1rem/1.55 system-ui}a{color:#075c47}h1{line-height:1.15}button{min-height:44px;padding:.5rem;font:inherit}</style>
       <main><h1>${name}</h1><p>${description}</p>
       <ul><li>Check matching en-US and de-DE CSV inputs.</li><li>Compare normalized inventory exports and review added, missing, duplicate, or changed rows.</li><li>Run the included smoke check with Python 3.10 or later.</li></ul>
+      <p><a href="${examplePath}">View the free sample CSV inputs and JSON results</a></p>
       <details id="sample-reports">
         <summary>See what the checks report</summary>
         <p>Both synthetic locale files normalize item <code>001</code> to the same date <code>2026-03-04</code> and unit price <code>1250.50</code>, with no validation errors.</p>
@@ -126,6 +130,7 @@ export function createKitApp({browserScript, facilitatorUrl = 'https://facilitat
   });
   if (prefix) app.get(prefix + '/', c => c.redirect(root, 308));
   if (browserScript) app.get(scriptPath, c => c.body(browserScript, 200, {'Content-Type':'application/javascript', 'X-Content-Type-Options':'nosniff'}));
+  app.get(examplePath, c => c.json(workedExample, 200, security));
   app.get(prefix + '/health', async c => {
     const ready = Boolean(payAddress(c.env) && await getArchive(c.env));
     return c.json({ready}, ready ? 200 : 503, security);

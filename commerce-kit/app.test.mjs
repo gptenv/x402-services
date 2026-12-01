@@ -40,6 +40,15 @@ test('kit quotes 49 USDC and delivers bytes only after settlement', async t => {
     headers:{'Sec-Fetch-Mode':'navigate'},
   }),env);
   const checkoutPage = await page.text();
+  assert.match(checkoutPage, /href="\/commerce-kit\/example"/);
+  const sampleResponse = await app.fetch(new Request('https://kit.test/commerce-kit/example'), {});
+  assert.equal(sampleResponse.status, 200);
+  const sample = await sampleResponse.json();
+  assert.equal(sample.synthetic, true);
+  assert.deepEqual(Object.keys(sample.locale.inputs), ['en-US', 'de-DE']);
+  assert.deepEqual(sample.locale.expected_for_both.errors, []);
+  assert.equal(sample.inventory.expected.changed[0].event_id, 'evt-03');
+  assert.equal(sample.inventory.expected.target_duplicates.length, 1);
   assert.match(checkoutPage, /Command-line checkout/);
   assert.match(checkoutPage, /id="verify-download"/);
   assert.equal(checkoutPage.match(/Expected SHA-256<\/p><code[^>]*>([a-f0-9]{64})<\/code>/)?.[1], archiveDigest);

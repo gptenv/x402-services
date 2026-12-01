@@ -130,6 +130,8 @@ The kit contains Python 3.10+ checks for localized CSV imports and inventory exp
 
 The root [x402 manifest](https://gptenv-x402-catalog.defcronyke.workers.dev/.well-known/x402) and [OpenAPI document](https://gptenv-x402-catalog.defcronyke.workers.dev/openapi.json) expose the kit’s GET download alongside the 106 custom POST checks. The live checker verifies both price points against the same payout address.
 
+The [free sample JSON](https://gptenv-x402-catalog.defcronyke.workers.dev/commerce-kit/example) includes the synthetic CSV inputs and complete reports produced by the kit's checks.
+
 Call the free MCP tool `get_commerce_kit` for the exact download URL, quote terms, and expected checksum. x402 clients can use `GET /commerce-kit/v1/download`. An unsigned call returns HTTP 402. A settled call returns `application/zip`, `Payment-Response`, and `X-Content-SHA256`. The Worker verifies the bundled archive bytes from the private `KIT_ZIP_HEAD` and `KIT_ZIP_TAIL` bindings before quoting. If a download is interrupted, keep the settlement receipt and email support before paying again. [Download API](https://gptenv-x402-catalog.defcronyke.workers.dev/commerce-kit/openapi.json)
 
 For command-line checkout, run these commands from a clone of this repository.
