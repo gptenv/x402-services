@@ -36,7 +36,7 @@
 The linked Base transfers match the three signed test receipts by chain, USDC contract, recipient, amount, and block times within two seconds. The receipts omit transaction hashes. These payments came from independent verification tests.
 
 - [Market402](https://market402.com/optin.json) records six catalog routes and the five [Release and Data QA routes](https://release-data-qa.defcronyke.workers.dev/.well-known/x402) with synthetic POST samples for paid-probe opt-in. Market402 reevaluates qualification when it refreshes its Bazaar index.
-- [Agent Control](https://agent-control.net/directory/agent_204ac5a461f2af92c93cab24) lists the storefront in its free pay-per-call directory.
+- Agent Control lists the [106-service catalog](https://agent-control.net/directory/agent_204ac5a461f2af92c93cab24) and the [Offline Commerce Cutover QA Kit](https://agent-control.net/directory/agent_efc737c70babbf06f168ba28). The kit entry links to the four free sample CSVs on the storefront and the 49 USDC Base checkout.
 - [TensorBlock MCP Index](https://github.com/TensorBlock/awesome-mcp-servers/issues/7554) has an open submission for the free MCP search and service-details tools.
 - [Awesome x402](https://github.com/xpaysh/awesome-x402/pull/2444) has the catalog under review as a production example. [Recall Kitchen’s Verification directory](https://github.com/Recall-Kitchen/awesome-x402-mcp-services#verification) lists the five Release and Data QA comparison tools, their 0.02–0.05 USDC Base prices, and the buyer guide.
 - [Skills.sh](https://www.skills.sh/gptenv/x402-services/gptenv-x402-checks) lists the buyer skill. [Awesome Agent Extensions](https://github.com/jyjyxt/awesome-agent-extensions/pull/23) has the skill under review in Data, Research & Knowledge.
