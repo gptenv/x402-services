@@ -158,7 +158,7 @@ Kit browser checkout reports page loads, unsigned quotes, and received signed re
 
 ## Sponsor ongoing maintenance
 
-GitHub sponsorship helps maintain the public schemas, test fixtures, buyer examples, and MCP discovery documentation. Choose a custom amount for [monthly support](https://github.com/sponsors/gptenv?frequency=recurring) or a [one-time contribution](https://github.com/sponsors/gptenv?frequency=one-time). You can also [sponsor Jeremy Carter directly](https://github.com/sponsors/defcron).
+GitHub sponsorship helps maintain the public schemas, test fixtures, buyer examples, and MCP discovery documentation. Choose a custom amount for [monthly support](https://github.com/sponsors/gptenv?frequency=recurring). For a small one-time contribution, choose **US$1**, **US$5**, or **US$10**: [support gptenv with $1](https://github.com/sponsors/gptenv?frequency=one-time&amount=1) · [support gptenv with $5](https://github.com/sponsors/gptenv?frequency=one-time&amount=5) · [support gptenv with $10](https://github.com/sponsors/gptenv?frequency=one-time&amount=10). You can also [sponsor Jeremy Carter directly](https://github.com/sponsors/defcron).
 
 ## Develop and verify
 
