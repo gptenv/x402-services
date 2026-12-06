@@ -431,6 +431,14 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
     }
   }
 
+  app.get('/payments', c => landing(c, 'Payment methods · gptenv x402 services',
+    '<p>Automated API calls use the exact x402 USDC quote returned by each endpoint. The catalog itself does not take a separate payment.</p>'
+    + '<h2>Other payment methods</h2>'
+    + '<p>For an agreed quote or manual payment, contact <a href="mailto:jeremy@jeremycarter.ca">jeremy@jeremycarter.ca</a> before sending. Manual transfers are reviewed by a person and are not automatically verified or credited to an API request.</p>'
+    + '<ul><li>ETH or another EVM coin: <code>0x8CDcbCAC0453b1e94aFf0DDB552d409fea6b7F9F</code>. Confirm the chain, asset, and amount first.</li>'
+    + '<li>Bitcoin: <code>bc1q7x4n86m5u8lkekzlqjwqnx2fdjdzm0elgwuud5</code>. Confirm the amount first.</li>'
+    + '<li>Interac e-Transfer or PayPal: <a href="mailto:jeremy@jeremycarter.ca">jeremy@jeremycarter.ca</a>.</li></ul>'
+    + '<p>Stripe API checkout is not enabled on this catalog. Contact support for a manual quote. <a href="/">Return to the catalog</a>.</p>'));
   app.get('/', c => {
     const query = (c.req.query('q') ?? '').trim().slice(0, 160);
     logStorefront(c, 'gptenv_x402_storefront', query ? 'search' : 'home');
