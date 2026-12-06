@@ -68,9 +68,13 @@ function paidDeliveryLink(url) {
     + escapeHTML(url) + '">View the signed test receipt</a>.</p>' : '';
 }
 
-const sponsorLinks = '<p>Support catalog maintenance through GitHub Sponsors. '
-  + '<a href="https://github.com/sponsors/gptenv">Sponsor gptenv</a> · '
-  + '<a href="https://github.com/sponsors/defcron">Sponsor Jeremy Carter</a></p>';
+const sponsorLinks = '<p>Support catalog maintenance with a one-time GitHub Sponsor contribution: '
+  + '<a href="https://github.com/sponsors/gptenv?frequency=one-time&amp;amount=1">US$1 to gptenv</a> · '
+  + '<a href="https://github.com/sponsors/gptenv?frequency=one-time&amp;amount=5">US$5 to gptenv</a> · '
+  + '<a href="https://github.com/sponsors/gptenv?frequency=one-time&amp;amount=10">US$10 to gptenv</a>. '
+  + '<a href="https://github.com/sponsors/defcron?frequency=one-time&amp;amount=1">Give Jeremy US$1</a> · '
+  + '<a href="https://github.com/sponsors/defcron?frequency=one-time&amp;amount=5">US$5</a> · '
+  + '<a href="https://github.com/sponsors/defcron?frequency=one-time&amp;amount=10">US$10</a></p>';
 const referralSources = new Map([
   ['agent-control.net', 'agent-control'],
   ['agent-tools.cloud', 'agent-tools'],
@@ -433,6 +437,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
 
   app.get('/payments', c => landing(c, 'Payment methods · gptenv x402 services',
     '<p>Automated API calls use the exact x402 USDC quote returned by each endpoint. The catalog itself does not take a separate payment.</p>'
+    + sponsorLinks
     + '<h2>Other payment methods</h2>'
     + '<p>For an agreed quote or manual payment, contact <a href="mailto:jeremy@jeremycarter.ca">jeremy@jeremycarter.ca</a> before sending. Manual transfers are reviewed by a person and are not automatically verified or credited to an API request.</p>'
     + '<ul><li>ETH or another EVM coin: <code>0x8CDcbCAC0453b1e94aFf0DDB552d409fea6b7F9F</code>. Confirm the chain, asset, and amount first.</li>'
