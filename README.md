@@ -127,6 +127,19 @@ curl -fsSG https://agent402.tools/api/route \
 
 On December 1, 2026, this query returned Invoice Three-Way Match first with a **0.05 USDC** routed quote, including the **0.01 USDC** Agent402 fee. Agent402 marks this route `unproven` and applies a spending limit to that lane. For a specific seller or if routing is unavailable, use the [direct checkout](https://gptenv-x402-catalog.defcronyke.workers.dev/invoice-three-way-match) at **0.04 USDC**. Send the `order`, `receipts`, and `invoice` fields from the [worked example](https://gptenv-x402-catalog.defcronyke.workers.dev/invoice-three-way-match/example). See [Agent402's routing terms](https://agent402.tools/sell).
 
+### Route a task through Agent402
+
+The free router can discover individual services by task description. Inspect the result's `url`, seller, `executeVia`, and `executeViaCallableNow` before paying. For a route priced at 0.04 USDC, Agent402's limited execution tier charges the buyer 0.05 USDC; the service owner receives the underlying 0.04 USDC when Agent402 successfully routes the call. The router currently labels this seller lane unproven and caps it at 0.25 USDC per seller per day, so routing availability can be limited. This path may reach the service without a buyer configuring a separate x402 client, but it does not guarantee a match or a successful call.
+
+```sh
+curl -fsS -X POST https://agent402.tools/api/route \
+  -H 'content-type: application/json' \
+  -d '{"query":"Compare JUnit XML test results against TestRail expected cases and detect missing statuses","top":5,"include":"external"}' \
+  | jq '.results[] | {sellerName, url, priceUsd, executeVia, executeViaCallableNow}'
+```
+
+If the result points to the intended service and says `executeViaCallableNow: true`, the paid tier is `POST https://agent402.tools/api/route/execute-plus` at 0.05 USDC. Send `task` and a `params` object that matches the chosen service's input schema. See Agent402's [execution API and payment details](https://agent402.tools/tools/route-execute-plus). A direct service call remains 0.04 USDC and bypasses Agent402's 0.01 USDC routing margin. Check current routing and limits before each use.
+
 ## Book a team review
 
 The [team-review page](https://gptenv-x402-catalog.defcronyke.workers.dev/team-reviews) links eight C$1,000 direct offers and their WURK escrow listings. The x402 manifest and MCP service details link to the WURK escrow listing when there is a related team review. Check WURK for its current USDC quote. The invoice reconciliation pilot covers one redacted batch and includes a reusable column mapping, a row-level exceptions report, and one rerun. [Direct booking](https://gptenv-x402-catalog.defcronyke.workers.dev/invoice-three-way-match/team-review) · [Sample report](https://gptenv-x402-catalog.defcronyke.workers.dev/invoice-three-way-match/team-review/example) · [WURK escrow](https://wurk.fun/store/358b55d0-f9ea-4bf3-b771-d9cbe928c481)

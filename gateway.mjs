@@ -75,6 +75,8 @@ const sponsorLinks = '<p>Support catalog maintenance with a one-time GitHub Spon
   + '<a href="https://github.com/sponsors/defcron?frequency=one-time&amp;amount=1">Give Jeremy US$1</a> · '
   + '<a href="https://github.com/sponsors/defcron?frequency=one-time&amp;amount=5">US$5</a> · '
   + '<a href="https://github.com/sponsors/defcron?frequency=one-time&amp;amount=10">US$10</a></p>';
+const agent402Routing = '<h2>Use a catalog check through Agent402</h2>'
+  + '<p>Agents can discover and call these paid checks through Agent402. Its limited execution tier charges the buyer US$0.05 per call for a service priced at US$0.04; routing availability has a per-seller daily cap. Use Agent402’s free search first, confirm the selected seller and task, then choose whether to make the paid call. <a href="https://agent402.tools/tools/route-execute-plus">How routed execution works</a>.</p>';
 const referralSources = new Map([
   ['agent-control.net', 'agent-control'],
   ['agent-tools.cloud', 'agent-tools'],
@@ -437,6 +439,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
 
   app.get('/payments', c => landing(c, 'Payment methods · gptenv x402 services',
     '<p>Automated API calls use the exact x402 USDC quote returned by each endpoint. The catalog itself does not take a separate payment.</p>'
+    + agent402Routing
     + sponsorLinks
     + '<h2>Other payment methods</h2>'
     + '<p>For an agreed quote or manual payment, contact <a href="mailto:jeremy@jeremycarter.ca">jeremy@jeremycarter.ca</a> before sending. Manual transfers are reviewed by a person and are not automatically verified or credited to an API request.</p>'
@@ -461,6 +464,7 @@ export function createApp(services, { facilitatorUrl = 'https://facilitator.paya
       : '';
     return landing(c, 'gptenv x402 services',
       '<p>Use a free worked example to check the input and output. A custom request costs 0.04 USDC on Base.</p>'
+      + agent402Routing
       + form + results
       + '<p><a href="/.well-known/x402">x402 catalog</a> · <a href="mailto:jeremy@jeremycarter.ca">Support</a>'
       + (commerceKitPath ? ' · <a href="' + escapeHTML(commerceKitPath) + '">Offline commerce QA kit</a>' : '')
