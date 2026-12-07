@@ -1,6 +1,6 @@
 # Service index
 
-106 paid services. Each custom call costs 0.04 USDC on Base.
+107 paid services. Each custom call costs 0.04 USDC on Base.
 
 ## Accessibility QA
 
@@ -187,6 +187,7 @@
 ## Reliability engineering
 
 - [Cache LRU Trace](https://gptenv-x402-catalog.defcronyke.workers.dev/cache-lru-trace) — Replay size-weighted LRU cache access, including oversize bypasses and evictions, to estimate cache hit and byte-hit counts. [GitHub](https://github.com/gptenv/cache-lru-trace)
+- [Distributed Trace Integrity Check](https://gptenv-x402-catalog.defcronyke.workers.dev/distributed-trace-integrity-check) — Check parent-child span references, cycles, durations and clock-skew-adjusted containment in a supplied distributed trace; returns precise integrity findings without retaining trace data. [GitHub](https://github.com/gptenv/distributed-trace-integrity-check)
 - [Incident Exposure Minutes](https://gptenv-x402-catalog.defcronyke.workers.dev/incident-exposure-minutes) — Union overlapping incident windows per service segment and calculate affected seat-minutes without double-counting concurrent reports. [GitHub](https://github.com/gptenv/incident-exposure-minutes)
 - [Queue Backlog Horizon](https://gptenv-x402-catalog.defcronyke.workers.dev/queue-backlog-horizon) — Replay a queue across time windows with arrivals before service and identify remaining backlog and the first fully drained window. [GitHub](https://github.com/gptenv/queue-backlog-horizon)
 - [Replica Snapshot Agreement](https://gptenv-x402-catalog.defcronyke.workers.dev/replica-snapshot-agreement) — Find shards with an expected-generation quorum of replicas reporting the same snapshot identifier, and flag stale or conflicting replicas. [GitHub](https://github.com/gptenv/replica-snapshot-agreement)
