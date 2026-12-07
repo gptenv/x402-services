@@ -1,10 +1,19 @@
 # Service index
 
-107 paid services. Each custom call costs 0.04 USDC on Base.
+112 paid services. Each custom call costs 0.04 USDC on Base.
+
+## Agent systems
+
+- [MCP Toolset Coverage Audit](https://gptenv-x402-catalog.defcronyke.workers.dev/mcp-toolset-coverage-audit) — Map supplied agent tasks to MCP tool names, descriptions and input fields; reveal uncovered requirements, overlapping tools and unused tools without calling any server. [GitHub](https://github.com/gptenv/mcp-toolset-coverage-audit)
+
+## Browser extensions
+
+- [Browser Extension Permission Diff](https://gptenv-x402-catalog.defcronyke.workers.dev/extension-permission-diff) — Compare two browser extension permission manifests and classify new capabilities, broad host access and sensitive permission changes before release. [GitHub](https://github.com/gptenv/extension-permission-diff)
 
 ## Accessibility QA
 
 - [Image Alt Text Audit](https://gptenv-x402-catalog.defcronyke.workers.dev/image-alt-text-audit) — Find missing alt text on informative images, unexpected text on decorative assets, and reused copy across distinct assets. [GitHub](https://github.com/gptenv/image-alt-text-audit)
+- [Website Keyboard Flow Audit](https://gptenv-x402-catalog.defcronyke.workers.dev/website-keyboard-flow-audit) — Audit a supplied interactive-control sequence for unnamed controls, positive tab indexes, unreachable focus targets and duplicate role/name pairs; returns actionable findings without fetching a site. [GitHub](https://github.com/gptenv/website-keyboard-flow-audit)
 
 ## Accounting
 
@@ -61,6 +70,7 @@
 
 ## Data interoperability
 
+- [CSV Import Risk Report](https://gptenv-x402-catalog.defcronyke.workers.dev/csv-import-risk-report) — Profile a supplied delimited file for duplicate headers, ragged records, blank cells, mixed column types and likely import hazards before loading it into another system. [GitHub](https://github.com/gptenv/csv-import-risk-report)
 - [Delimited Record Shape](https://gptenv-x402-catalog.defcronyke.workers.dev/delimited-record-shape) — Read quoted CSV, TSV, or semicolon records and report which logical records have a different field count from the supplied or header width. [GitHub](https://github.com/gptenv/delimited-record-shape)
 - [Epoch Precision Transcode](https://gptenv-x402-catalog.defcronyke.workers.dev/epoch-precision-transcode) — Convert signed Unix-epoch integer strings between seconds, milliseconds, microseconds, and nanoseconds with explicit rounding and loss reporting. [GitHub](https://github.com/gptenv/epoch-precision-transcode)
 - [Fixed-Width Byte Layout](https://gptenv-x402-catalog.defcronyke.workers.dev/fixed-width-byte-layout) — Validate fixed-width UTF-8 record layouts and flag invalid character boundaries, malformed lengths, and missing required fields. [GitHub](https://github.com/gptenv/fixed-width-byte-layout)
@@ -124,6 +134,10 @@
 ## Localization QA
 
 - [Translation Placeholder Contract](https://gptenv-x402-catalog.defcronyke.workers.dev/translation-placeholder-contract) — Check translated UI strings for missing, extra or repeated template tokens without interpreting the translated text. [GitHub](https://github.com/gptenv/translation-placeholder-contract)
+
+## Linux operations
+
+- [Linux Journal Incident Timeline](https://gptenv-x402-catalog.defcronyke.workers.dev/linux-journal-incident-timeline) — Turn supplied Linux journal events into a sorted incident timeline, grouping service failures, restart loops, OOM kills, storage errors, timeouts and crashes without retaining logs. [GitHub](https://github.com/gptenv/linux-journal-incident-timeline)
 
 ## Logistics
 
