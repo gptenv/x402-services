@@ -20,6 +20,11 @@ const kit = createKitApp({browserScript:kitCheckoutScript,prefix:kitPath});
 const app = createApp(services, { browserCheckoutScript, registerCatalogMcp, teamReviews,
   commerceKitPath: kitPath, describeCommerceKit: kit.describe });
 app.get('/.well-known/mcp.json', c => c.json(server));
+app.get('/utilities', c => c.json({services: [...utilities.keys()].map(name => {
+  const base = new URL('/utilities/' + name, c.req.url).href;
+  return {name, page:base, mcp:base+'/mcp', openapi:base+'/openapi.json', example:base+'/example', x402:base+'/.well-known/x402'};
+})}));
+
 
 export default {
   fetch(request, env, context) {
