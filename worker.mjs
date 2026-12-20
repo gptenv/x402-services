@@ -1,3 +1,8 @@
+import util0 from './utilities/http-cache-age/worker.mjs';
+import util1 from './utilities/dns-zone-review/worker.mjs';
+import util2 from './utilities/oci-platform-coverage/worker.mjs';
+import util3 from './utilities/json-patch-preview/worker.mjs';
+import util4 from './utilities/schedule-collision/worker.mjs';
 // Load the gateway's Zod classic schemas before the MCP SDK in the Workers bundle.
 import { createApp } from './gateway.mjs';
 import { services } from './catalog.mjs';
@@ -8,6 +13,8 @@ import kitCheckoutScript from './generated/commerce-kit-buyer.js';
 import { createKitApp } from './commerce-kit/app.mjs';
 import server from './server.json';
 
+const utilities = new Map([['http-cache-age',util0],['dns-zone-review',util1],['oci-platform-coverage',util2],['json-patch-preview',util3],['schedule-collision',util4]]);
+
 const kitPath = '/commerce-kit';
 const kit = createKitApp({browserScript:kitCheckoutScript,prefix:kitPath});
 const app = createApp(services, { browserCheckoutScript, registerCatalogMcp, teamReviews,
@@ -17,6 +24,9 @@ app.get('/.well-known/mcp.json', c => c.json(server));
 export default {
   fetch(request, env, context) {
     const path = new URL(request.url).pathname;
+    const match = /^\/utilities\/([^/]+)(?:\/|$)/.exec(path);
+    const utility = match && utilities.get(match[1]);
+    if (utility) return utility.fetch(request, env, context);
     return path === kitPath || path.startsWith(kitPath + '/')
       ? kit.fetch(request,env,context)
       : app.fetch(request,env,context);
