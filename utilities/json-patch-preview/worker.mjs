@@ -30,7 +30,15 @@ app.post('/utilities/json-patch-preview/v1/analyze',async(c,next)=>{
  if(!configured(c.env))return c.json({error:'Payment recipient unavailable'},503);
  if(c.req.header('payment-signature')){try{c.set('result',service.run(await input(c)));}catch(e){return c.json({error:e.message},400);}}
  if(recipient!==c.env.UTILITIES_PAY_TO){recipient=c.env.UTILITIES_PAY_TO;payment=paymentMiddleware({['POST /utilities/json-patch-preview/v1/analyze']:{accepts:{scheme:'exact',network,payTo:recipient,price:'$'+price},description:service.description,mimeType:'application/json',serviceName:service.title}},server);}
- return payment(c,next);
+ const response=await payment(c,next);
+ if(response)return response;
+ if(c.res.status===200&&c.res.headers.has('payment-response')){
+  try{
+   const receipt=JSON.parse(atob(c.res.headers.get('payment-response')));
+   if(receipt.success===true)console.info(JSON.stringify({event:'utility_payment_response',service:serviceId,transaction:receipt.transaction,price_usdc:price}));
+  }catch{}
+ }
+ return c.res;
 });
 app.post('/utilities/json-patch-preview/v1/analyze',c=>c.get('result')?c.json(c.get('result')):c.json({error:'Payment required'},402));
 app.post('/utilities/json-patch-preview/mcp',async c=>{
@@ -52,7 +60,8 @@ app.post('/utilities/json-patch-preview/mcp',async c=>{
   try{
    const x=r.params?.arguments?.request;
    if(!x||typeof x!=='object'||JSON.stringify(x).length>1000||Object.values(x).some(v=>Array.isArray(v)&&v.length>5))throw new Error('Preview requires an object of at most 1000 characters and arrays of at most 5 items.');
-   return reply({content:[{type:'text',text:JSON.stringify(service.run(x))}]});
+   const result=service.run(x);console.info(JSON.stringify({event:'utility_preview',service:serviceId}));
+   return reply({content:[{type:'text',text:JSON.stringify(result)}]});
   }catch(e){return reply({isError:true,content:[{type:'text',text:e.message}]});}
  }
  if(r.method==='tools/call'&&r.params?.name==='preview_example')return reply({content:[{type:'text',text:JSON.stringify(service.run(service.example))}]});
