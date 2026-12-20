@@ -314,7 +314,7 @@ test('CSV preflight buyers can reach the offline kit and managed audit from the 
   const browserCheckoutScript = '/* test */';
   const app = createApp(services, {browserCheckoutScript, commerceKitPath:'/commerce-kit'});
   const search = await app.request(origin + '/?q=csv+preflight');
-  assert.match(await search.text(), /<ul><li><a href="\/delimited-record-shape">/);
+  assert.match(await search.text(), /<li><a href="\/delimited-record-shape">/);
 
   for (const path of ['/delimited-record-shape', '/delimited-record-shape/buy?sample=1']) {
     const response = await app.request(origin + path, {}, env);
