@@ -11,7 +11,7 @@ const server=new x402ResourceServer(new HTTPFacilitatorClient({url:'https://faci
 let payment,recipient;
 app.get('/utilities/http-cache-age/health',c=>c.json({status:'ok',service:serviceId,paid_route:configured(c.env)?'configured':'disabled_until_recipient_is_set'}));
 app.get('/utilities/http-cache-age/example',c=>c.json({request:service.example,result:service.run(service.example)}));
-app.get('/utilities/http-cache-age',c=>c.text(service.title+'\n'+service.description+'\nGET /example\nPOST /v1/analyze\nMCP /mcp\nPrice when enabled: 0.04 USDC on Base per call.\nSupport: jeremy@jeremycarter.ca\n'));
+app.get('/utilities/http-cache-age',c=>c.text(service.title+'\n'+service.description+'\nGET /utilities/http-cache-age/example\nPOST /utilities/http-cache-age/v1/analyze\nMCP /utilities/http-cache-age/mcp\nPrice when enabled: 0.04 USDC on Base per call.\nSupport: jeremy@jeremycarter.ca\n'));
 app.get('/utilities/http-cache-age/.well-known/x402',async c=>{
  if(!configured(c.env))return c.json({x402Version:2,resources:[]});
  const scheme=new ExactEvmScheme();
@@ -31,7 +31,22 @@ app.post('/utilities/http-cache-age/mcp',async c=>{
  if(r.method==='notifications/initialized')return new Response(null,{status:202});
  if(r.method==='initialize')return reply({protocolVersion:['2025-03-26','2025-06-18','2025-11-25'].includes(r.params?.protocolVersion)?r.params.protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:serviceId,version:'1.0.0'}});
  if(r.method==='ping')return reply({});
- if(r.method==='tools/list')return reply({tools:[{name:'preview_example',description:'Return the public example result',inputSchema:{type:'object',properties:{}}}]});
+ if(r.method==='tools/list')return reply({tools:[
+  {name:'preview_example',description:'Return the public example result',inputSchema:{type:'object',properties:{}}},
+  {name:'analyze_preview',description:'Analyze a small supplied request. Larger requests use the paid HTTP endpoint.',inputSchema:{type:'object',required:['request'],properties:{request:{type:'object',additionalProperties:true}}}},
+  {name:'service_info',description:'Return input example and paid endpoint availability.',inputSchema:{type:'object',properties:{}}}
+ ]});
+ if(r.method==='tools/call'&&r.params?.name==='service_info'){
+  const info={description:service.description,example:service.example,paidEndpoint:new URL('/utilities/http-cache-age/v1/analyze',c.req.url).href,price:'0.04 USDC on Base',paidEnabled:configured(c.env)};
+  return reply({content:[{type:'text',text:JSON.stringify(info)}]});
+ }
+ if(r.method==='tools/call'&&r.params?.name==='analyze_preview'){
+  try{
+   const x=r.params?.arguments?.request;
+   if(!x||typeof x!=='object'||JSON.stringify(x).length>1000||Object.values(x).some(v=>Array.isArray(v)&&v.length>5))throw new Error('Preview requires an object of at most 1000 characters and arrays of at most 5 items.');
+   return reply({content:[{type:'text',text:JSON.stringify(service.run(x))}]});
+  }catch(e){return reply({isError:true,content:[{type:'text',text:e.message}]});}
+ }
  if(r.method==='tools/call'&&r.params?.name==='preview_example')return reply({content:[{type:'text',text:JSON.stringify(service.run(service.example))}]});
  return c.json({jsonrpc:'2.0',id:r.id??null,error:{code:-32601,message:'Method not found'}});
 });
