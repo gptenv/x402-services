@@ -10,6 +10,27 @@ const asResult = data => ({
   content: [{ type: 'text', text: JSON.stringify(data) }],
 });
 
+const externalReconciler = {
+  slug: 'stablecoin-payout-reconciler',
+  name: 'Stablecoin Payout Reconciler',
+  category: 'payments',
+  description: 'Compare expected Base USDC payouts against supplied transaction receipt logs.',
+  endpoint: 'https://stablecoin-payout-reconciler.defcronyke.workers.dev/v1/reconcile',
+  method: 'POST',
+  price_usdc: '0.04',
+  network: 'eip155:8453',
+  example_url: 'https://stablecoin-payout-reconciler.defcronyke.workers.dev/example',
+  openapi_url: 'https://stablecoin-payout-reconciler.defcronyke.workers.dev/openapi.json',
+  mcp_url: 'https://gptenv-x402-catalog.defcronyke.workers.dev/reconciler/mcp',
+  repository: 'https://github.com/gptenv/stablecoin-payout-reconciler',
+  limitations: 'Uses caller-supplied receipts. Does not verify chain finality or move funds.',
+};
+
+function matchesExternalReconciler(query) {
+  const q = query.toLowerCase();
+  return /payout|reconcil|stablecoin|usdc/.test(q);
+}
+
 export function registerCatalogMcp(app, entries, describe, search, commerceKitPath, teamReviews = []) {
   const bySlug = new Map(entries.map(entry => [entry.service.slug, entry]));
 
@@ -43,10 +64,11 @@ export function registerCatalogMcp(app, entries, describe, search, commerceKitPa
         limit: z.int().min(1).max(20).default(8),
       },
     }, ({ query, limit }) => {
-      const results = search(query);
+      const results = search(query).map(entry => summary(c, entry));
+      if (matchesExternalReconciler(query)) results.unshift(externalReconciler);
       return asResult({
         total_matches: results.length,
-        services: results.slice(0, limit).map(entry => summary(c, entry)),
+        services: results.slice(0, limit),
       });
     });
 
@@ -55,6 +77,7 @@ export function registerCatalogMcp(app, entries, describe, search, commerceKitPa
       annotations,
       inputSchema: { slug: z.string().trim().min(1).max(100) },
     }, ({ slug }) => {
+      if (slug === externalReconciler.slug) return asResult(externalReconciler);
       const entry = bySlug.get(slug);
       if (!entry) return { isError: true, content: [{ type: 'text', text: 'Unknown service slug. Use find_services to find matching slugs.' }] };
       return asResult({

@@ -134,6 +134,13 @@ test('MCP clients can discover services and inspect the canonical example withou
       }
     }
 
+    const payoutSearch = await client.callTool({ name: 'find_services', arguments: { query: 'Base USDC payout reconciliation', limit: 3 } });
+    assert.equal(payoutSearch.structuredContent.services[0].slug, 'stablecoin-payout-reconciler');
+    const payout = await client.callTool({ name: 'get_service', arguments: { slug: 'stablecoin-payout-reconciler' } });
+    assert.equal(payout.structuredContent.endpoint, 'https://stablecoin-payout-reconciler.defcronyke.workers.dev/v1/reconcile');
+    assert.equal(payout.structuredContent.price_usdc, '0.04');
+    assert.equal(payout.structuredContent.mcp_url, origin + '/reconciler/mcp');
+
     const missing = await client.callTool({ name: 'get_service', arguments: { slug: 'missing' } });
     assert.equal(missing.isError, true);
     const archive = await client.callTool({ name: 'get_service', arguments: { slug: 'archive-custody-replay' } });
