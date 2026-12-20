@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { decodePaymentRequiredHeader } from '@x402/core/http';
 import { createApp } from './gateway.mjs';
@@ -8,6 +9,11 @@ import { teamReviews } from './team-reviews.mjs';
 const origin = 'https://catalog.test';
 const recipient = '0x' + '1'.repeat(40);
 const env = {PAY_TO:recipient};
+
+test('production Worker config has a valid payout address', async () => {
+  const config = JSON.parse(await readFile(new URL('./wrangler.jsonc', import.meta.url), 'utf8'));
+  assert.match(config.vars?.PAY_TO ?? '', /^0x[0-9a-f]{40}$/i);
+});
 
 test('team review escrow links redirect to fixed listings and count browser handoffs', async t => {
   const app = createApp(services, { teamReviews });
